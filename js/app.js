@@ -141,6 +141,7 @@
     $('reset-lesson').addEventListener('click', resetToStart);
     const openGlossary = (on) => { $('glossary').hidden = !on; if (on) $('glossary-search').focus(); };
     $('open-glossary').addEventListener('click', () => openGlossary($('glossary').hidden));
+    $('open-styleguide').addEventListener('click', () => { location.href = 'style-guide.html'; });
     $('glossary-search').addEventListener('input', (e) => glossary(e.target.value));
     $('close-glossary').addEventListener('click', () => { $('glossary').hidden = true; });
     $('reading').addEventListener('click', (e) => {

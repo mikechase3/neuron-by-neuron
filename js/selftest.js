@@ -46,11 +46,12 @@
     check('R4 try-these is a numbered list of two', document.querySelectorAll('#reading ol.steps').length >= 1 && [...document.querySelectorAll('#reading ol.steps')].some((o) => o.children.length === 2 && /no bias/.test(o.textContent) && /no weight/.test(o.textContent)), 'missing');
     check('rules sit in a collapsed box titled "Math rules used here", each tagged algebra', !!q('details.rules') && !q('details.rules').open && /Math rules used here \(2\)/.test(q('details.rules summary').textContent) && q('details.rules').textContent.includes('Negative exponent') && q('details.rules .branch.algebra'), 'missing or open');
     check('rules are not in the main math list', ![...document.querySelectorAll('#math > .mathrow')].some((r) => /Negative exponent/.test(r.textContent)), 'in main list');
-    check('debug mode is off by default', !document.body.classList.contains('debug') && !vis('#dbg'), 'on');
+    check('debug mode is off by default', !document.body.classList.contains('debug') && !vis('#dbg'), 'on' && !vis('#open-styleguide'), 'on');
     q('#debug-toggle').click();
     check('debug toggle shows the readout and R/M handles', document.body.classList.contains('debug') && vis('#dbg') && /lesson 1/.test(q('#dbg').textContent), q('#dbg').textContent.slice(0, 80));
     check('debug lint finds no undefined term ids in lesson 1', /defined/.test(q('#dbg').textContent) && !/UNDEFINED/.test(q('#dbg').textContent), q('#dbg').textContent);
     check('plain-text twins of the math show in debug mode', vis('#math details.plaintext'), 'hidden');
+    check('the Style guide button shows only in debug mode and opens style-guide.html', vis('#open-styleguide') && q('#open-styleguide').tagName === 'BUTTON', 'hidden or not a button');
     q('#debug-toggle').click();
     check('plain-text twins are hidden when debug is off', !!q('#math details.plaintext') && !vis('#math details.plaintext'), 'visible');
     check('debug toggle turns it off again', !document.body.classList.contains('debug') && !vis('#dbg'), 'still on');

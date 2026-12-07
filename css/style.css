@@ -46,7 +46,7 @@ code, pre, .mono { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace
 .reading table.work th { white-space: nowrap; }
 .reading table.work tr:first-child th { background: var(--soft); border-bottom: 2px solid var(--mut); }
 /* a line with a built-up fraction needs room above and below, or it runs into its neighbours */
-.reading p:has(.katex), .reading li:has(.katex) { line-height: 1.95; }
+.reading .katex { line-height: 1.2; }  /* inline math must not make its own line taller than the others */
 .reading table.work td, .reading table.work th { border-bottom: 1px solid var(--line); padding: 3px 6px; vertical-align: top; text-align: left; }
 .reading table.work th.n, .reading table.work td.n { text-align: right; }
 .reading ol.steps li { margin: 4px 0; }

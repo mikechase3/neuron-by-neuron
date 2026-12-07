@@ -50,7 +50,7 @@ training, the loop as code, the loss, and a hidden layer.
 
 ## Lessons
 
-1. **One neuron, forward pass.** Inputs, weight, bias, weighted sum z, sigmoid, P(accept), 50/50 point.
+1. **One neuron, forward pass.** Inputs, weight, bias, weighted sum z, sigmoid, P(accept), decision boundary and decision threshold (p ≥ 0.5).
 2. **Training, one step by hand.** Target y, error p − y, gradient, learning rate η, the update rules,
    the chain rule; backpropagation versus gradient descent.
 3. **The training loop as code.** Epochs, the loss curve, learning rate too small or too large,

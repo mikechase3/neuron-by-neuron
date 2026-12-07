@@ -23,7 +23,7 @@
         { tex: '\\T{sigmoid}{\\sigma}(z) = \\dfrac{1}{1 + \\T{e}{e}^{-z}}', text: 'sigma(z) = 1 / (1 + e^(-z))', note: 'sigmoid, the activation' },
         { tex: '\\T{p}{p} = \\sigma(z) = P(\\text{accept})', text: 'p = sigma(z) = P(accept)', note: 'the output' },
         { tex: '\\T{preject}{P(\\text{reject})} = 1 - p', text: 'P(reject) = 1 - p', note: '' },
-        { tex: '\\T{fifty}{z = 0} \\iff x = -\\dfrac{b}{w}', text: '50/50 point: z = 0, so x = -b / w', note: 'the offer where it is 50/50: b slides it, w sets the steepness there' },
+        { tex: '\\T{fifty}{z = 0} \\iff x = -\\dfrac{b}{w}', text: 'decision boundary: z = 0, so x = -b / w', note: 'the offer where p = 0.5 exactly: b slides it, w sets the steepness there' },
         { group: 'rules', branch: 'algebra', title: 'Negative exponent rule', tex: '\\T{negexp}{a^{-n}} = \\dfrac{1}{a^{n}}', text: 'a^(-n) = 1 / a^n', note: 'A negative exponent means "one over". The sigmoid uses it: e^(-z) = 1 / e^z, and e^(-3) = 1 / e^3 ≈ 0.05.' },
         { group: 'rules', branch: 'algebra', title: 'Fractional exponent rule (a root)', tex: 'a^{1/n} = \\sqrt[n]{a}', text: 'a^(1/n) = the nth root of a', note: 'A fractional exponent means a root: 16^(1/2) = 4. Easy to mix up with the rule above (this lesson does not use it).' },
       ],
@@ -34,7 +34,7 @@
 
 <h2>The smallest network: one neuron</h2>
 <p><b>Figure A</b> (top of the middle column) shows it: one {{input}} node, one output node, and one arrow between them that carries the {{w|weight}}, plus a second small arrow from below that carries the {{b|bias}}.</p>
-<p>The neuron takes the {{z|weighted sum}} \\( \\T{z}{z} = \\T{w}{w}\\cdot \\T{x}{x} + \\T{b}{b} \\), then squashes it with the {{sigmoid}}, its {{activation}}. Out comes \\( \\T{p}{p} \\), the probability that it accepts.</p>
+<p>The neuron takes the {{z|weighted sum}} \\( \\T{z}{z} = \\T{w}{w}\\cdot \\T{x}{x} + \\T{b}{b} \\), then squashes it with the {{sigmoid}}, its {{activation}}. Out comes \\( \\T{p}{p} \\), the probability that it accepts. The neuron accepts when \\( p \\ge 0.5 \\) (at least even odds), and rejects otherwise: that cutoff is the {{threshold|decision threshold}}, the same rule Figure B prints under each activation.</p>
 <p>Only \\(w\\) and \\(b\\) can change. They are the {{parameters}}; before training they start as small random numbers ({{init}}).</p>
 
 <h2>A forward pass in your head</h2>
@@ -50,7 +50,7 @@
 <p>[[set:{"w":0.5,"b":-2,"x":1}|set w = 0.5, b = −2, offer $1]] [[set:{"x":4}|offer $4]] [[set:{"x":10}|offer $10]]</p>
 
 <h2>What w and b each do</h2>
-<p><b>Figure D</b> plots the neuron's answer for every offer. Where the curve crosses 50% the neuron is undecided: that offer is the {{fifty}}, the dotted vertical line, and it sits where z = 0, at \\( x = -b/w \\). With \\( w = 0.5,\\ b = -2 \\) it is \\( 2/0.5 = 4 \\), so $4.</p>
+<p><b>Figure D</b> plots the neuron's answer for every offer. The offer where the curve reaches \\( p = 0.5 \\) is the {{fifty|decision boundary}}, the dotted vertical line. It sits where z = 0, at \\( x = -b/w \\). With \\( w = 0.5,\\ b = -2 \\) it is \\( 2/0.5 = 4 \\), so $4.</p>
 <ul>
 <li><b>b slides that line left or right.</b> With a positive w, a more negative b pushes it right (a bigger offer is needed before the neuron leans accept) and a less negative b pulls it left.</li>
 <li><b>w sets how steep the curve is</b> where it crosses: the bigger w is, the sharper the switch from reject to accept.</li>
@@ -176,7 +176,7 @@
 <h2>Watch the loss fall</h2>
 <p>From w = 0.1, b = 0 with η = 0.1:</p>
 <table class="work">
-<tr><th>epochs</th><th class="n">w</th><th class="n">b</th><th class="n">50/50 point</th><th class="n">loss</th></tr>
+<tr><th>epochs</th><th class="n">w</th><th class="n">b</th><th class="n">decision boundary</th><th class="n">loss</th></tr>
 <tr><td>0</td><td class="n">0.10</td><td class="n">0.00</td><td class="n">$0.00</td><td class="n">0.577</td></tr>
 <tr><td>100</td><td class="n">1.42</td><td class="n">−5.49</td><td class="n">$3.86</td><td class="n">0.126</td></tr>
 <tr><td>147</td><td class="n"></td><td class="n"></td><td class="n">$4.00</td><td class="n"></td></tr>
@@ -185,12 +185,12 @@
 <p>After 100 epochs, $4 is still accepted even though its label says reject. Epoch 147 is the first with all 11 decisions matching their labels.</p>
 
 <h2>Where it ends up</h2>
-<p>The 50/50 point creeps toward <b>$4.50</b>, halfway between the last reject ($4) and the first accept ($5). That's the boundary farthest from both, the widest {{margin}}.</p>
+<p>The decision boundary creeps toward <b>$4.50</b>, halfway between the last reject ($4) and the first accept ($5). That's the boundary farthest from both, the widest {{margin}}.</p>
 <p>The loss never reaches exactly 0, so w and b keep growing. The curve gets steeper and steeper, approaching a plain <code>if x &gt;= 4.5: accept</code>. The sigmoid is a soft if-statement that training sharpens.</p>
 <p>The decisions settle long before the numbers stop moving. That's what {{convergence}} looks like here.</p>
 
 <h2>The learning rate</h2>
-<p>[[set:{"w":0.1,"b":0,"eta":0.01,"tab":"code"}|η = 0.01]] slow: after 100 epochs the 50/50 point is only at $2.95.</p>
+<p>[[set:{"w":0.1,"b":0,"eta":0.01,"tab":"code"}|η = 0.01]] slow: after 100 epochs the decision boundary is only at $2.95.</p>
 <p>[[set:{"w":0.1,"b":0,"eta":1,"tab":"code"}|η = 1]] big steps: the loss jumps from 0.577 to 3.76 after the first epoch ({{overshoot|overshooting}}). By 1,000 epochs it's at $4.48 with a loss near 0.001.</p>
 <p>For one neuron, a big η works out in the end. In big networks, too large an η can make training blow up, so picking η is a real decision.</p>
 `,

@@ -17,7 +17,7 @@ handles for the reading sections (R1, R2 ...) and math rows (M1, M2 ...).
 
 ## Lessons
 
-1. **One neuron, one forward pass:** input, weight, bias, weighted sum, sigmoid, the 50/50 point, other activation functions.
+1. **One neuron, one forward pass:** input, weight, bias, weighted sum, sigmoid, the decision boundary and decision threshold, other activation functions.
 2. **Training, one step by hand:** the target, the error p − y, gradients, the learning rate η, the update rules, backpropagation vs gradient descent.
 3. **The training loop, as code:** epochs, the loss curve, the learning rate, and a line-by-line stepper for the Python loop with a variables table.
 
