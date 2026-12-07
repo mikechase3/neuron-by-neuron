@@ -164,7 +164,7 @@
       reading: `
 <h2>From one step to a loop</h2>
 <p>Lesson 2 did one {{step}} at a time. One pass over all 11 offers, $0 to $10, is an {{epoch}}. Training is just epochs, over and over.</p>
-<p>Open the <b>Code</b> tab (Figure E). That is the whole program in Python. The stepper runs it one line at a time, shows every variable in a table, and moves the same w and b as the sliders, so the curve changes while it runs.</p>
+<p>Open the <b>Code</b> tab (Listing A). That is the whole program in Python. The stepper runs it one line at a time, shows every variable in a table, and moves the same w and b as the sliders, so the curve changes while it runs.</p>
 <p>[[set:{"w":0.1,"b":0,"eta":0.1,"tab":"code"}|start over: w = 0.1, b = 0, η = 0.1]]</p>
 <ul>
 <li><b>Step line:</b> one line of code.</li>

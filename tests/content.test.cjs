@@ -28,5 +28,15 @@ check('lesson 1 does not show the learning-rate slider', !l1.sliders.includes('e
 check('lesson 2 introduces the learning-rate slider', LESSONS[1].sliders.includes('eta'), LESSONS[1].sliders);
 check('lesson 1 symbols are x, w, b, z, p', ['x', 'w', 'b', 'z', 'p'].every((id) => l1.newTerms.includes(id) && GLOSSARY[id].kind === 'symbol'), 'missing');
 check('lesson 1 never mentions eta, gradient or backpropagation as a new term', !l1.newTerms.some((id) => ['eta', 'gradient', 'backprop', 'chain'].includes(id)), 'present');
+// The style guide lists every colour the stylesheet defines (so it cannot go stale).
+const fs = require('fs');
+const { TOKENS } = require('../js/styleguide.js');
+const css = fs.readFileSync(__dirname + '/../css/style.css', 'utf8');
+const rootBlock = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')));
+const defined = [...rootBlock.matchAll(/(--[a-z0-9]+):/g)].map((m) => m[1]);
+const listed = TOKENS.map((t) => t.v);
+check('style guide lists every colour variable in the stylesheet', defined.every((v) => listed.includes(v)), defined.filter((v) => !listed.includes(v)).join(','));
+check('style guide lists no colour the stylesheet lacks', listed.every((v) => defined.includes(v)), listed.filter((v) => !defined.includes(v)).join(','));
+check('every colour in the guide says what it means', TOKENS.every((t) => t.name && t.use), 'missing');
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');
 process.exit(fails ? 1 : 0);

@@ -52,25 +52,28 @@
     const outLabel = state.act === 'sigmoid' ? 'p = σ(z)' : state.act === 'linear' ? 'a = z' : `a = ${A.symbol}(z)`;
     const outWhat = A.probability ? 'OUTPUT: P(accept)' : 'OUTPUT: a(z), not a probability';
     const tip = R.esc(activationTip(z, a));
+    // Hierarchy: the symbols and the formula are what to remember (bold, full colour, class fm);
+    // the numbers put into them are the working (grey, class val). No blue here: blue is the interface's.
+    const verdict = accepts(a) ? '<tspan class="vv ok">accept</tspan>' : '<tspan class="vv bad">reject</tspan>';
     $('diagram').innerHTML = `
       <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
       <g style="color:var(--mut)" stroke="currentColor" fill="none" stroke-width="1.5">
         <circle cx="60" cy="70" r="34"/><rect x="225" y="18" width="200" height="104" rx="8"/>
         <line x1="94" y1="70" x2="223" y2="70" marker-end="url(#ar)"/><line x1="325" y1="160" x2="325" y2="124" marker-end="url(#ar)"/>
         <g data-tip="${tip}"><line x1="425" y1="70" x2="543" y2="70" marker-end="url(#ar)"/><rect x="545" y="38" width="200" height="64" rx="8"/></g></g>
-      <text x="60" y="66" text-anchor="middle" font-size="16" data-term="x">x</text>
-      <text x="60" y="86" text-anchor="middle" font-size="13">$${state.x}</text>
+      <text x="60" y="66" text-anchor="middle" font-size="16" class="fm" data-term="x">x</text>
+      <text x="60" y="86" text-anchor="middle" font-size="13" class="val">$${state.x}</text>
       <text x="60" y="120" text-anchor="middle" font-size="11" data-term="input">INPUT (offer)</text>
-      <text x="160" y="62" text-anchor="middle" font-size="13" style="fill:var(--acc)" data-term="w">w = ${R.fmt(state.w)}</text>
-      <text x="325" y="42" text-anchor="middle" font-size="14" data-term="z">z = w·x + b</text>
-      <line x1="241" y1="52" x2="409" y2="52" stroke="var(--line)" stroke-width="1"/>
-      <text x="325" y="73" text-anchor="middle" font-size="12">= ${pn(state.w)} · ${state.x} + ${pn(state.b)}</text>
-      <text x="325" y="102" text-anchor="middle" font-size="15" font-weight="700">= ${R.fmt(z)}</text>
-      <text x="325" y="176" text-anchor="middle" font-size="13" style="fill:var(--acc)" data-term="b">b = ${R.fmt(state.b)}</text>
-      <text x="484" y="62" text-anchor="middle" font-size="13" data-tip="${tip}" data-term="${state.act === 'sigmoid' ? 'sigmoid' : state.act}">${sym}</text>
+      <text x="160" y="62" text-anchor="middle" font-size="13" data-term="w"><tspan class="fm">w</tspan><tspan class="val"> = ${R.fmt(state.w)}</tspan></text>
+      <text x="325" y="43" text-anchor="middle" font-size="15" class="fm" data-term="z">z = w·x + b</text>
+      <line x1="241" y1="53" x2="409" y2="53" stroke="var(--line)" stroke-width="1"/>
+      <text x="325" y="75" text-anchor="middle" font-size="12" class="val">= ${pn(state.w)} · ${state.x} + ${pn(state.b)}</text>
+      <text x="325" y="102" text-anchor="middle" font-size="13" class="val">= ${R.fmt(z)}</text>
+      <text x="325" y="176" text-anchor="middle" font-size="13" data-term="b"><tspan class="fm">b</tspan><tspan class="val"> = ${R.fmt(state.b)}</tspan></text>
+      <text x="484" y="62" text-anchor="middle" font-size="14" class="fm" data-tip="${tip}" data-term="${state.act === 'sigmoid' ? 'sigmoid' : state.act}">${sym}</text>
       <g data-tip="${tip}">
-        <text x="645" y="62" text-anchor="middle" font-size="14" data-term="${A.probability ? 'p' : 'activation'}">${outLabel}</text>
-        <text x="645" y="84" text-anchor="middle" font-size="13">= ${R.fmt(a)} ${accepts(a) ? 'accept' : 'reject'}</text></g>
+        <text x="645" y="62" text-anchor="middle" font-size="15" class="fm" data-term="${A.probability ? 'p' : 'activation'}">${outLabel}</text>
+        <text x="645" y="84" text-anchor="middle" font-size="13" class="val">= ${R.fmt(a)} ${verdict}</text></g>
       <text x="645" y="120" text-anchor="middle" font-size="11">${outWhat}</text>`;
   }
 
@@ -186,9 +189,11 @@
 
   // ---------- tabs ----------
   const TAB_NAMES = { table: 'Table', train: 'Train', code: 'Code' };
+  // What each view of the tabbed panel is called: a table is a Table, the code is a Listing, the trainer is Figure E.
+  const TAB_TAGS = { table: 'Table A', train: 'Figure E', code: 'Listing A' };
   function tabbar() {
     $('fig-b').hidden = state.tab === 'code';  // the code trains a sigmoid; give the code room
-    $('tabbar').innerHTML = '<span class="figtag">Figure E</span>' + state.tabs.map((t) => `<button type="button" role="tab" data-tab="${t}" class="${t === state.tab ? 'on' : ''}" aria-selected="${t === state.tab}">${TAB_NAMES[t]}</button>`).join('');
+    $('tabbar').innerHTML = `<span class="figtag">${TAB_TAGS[state.tab]}</span>` + state.tabs.map((t) => `<button type="button" role="tab" data-tab="${t}" class="${t === state.tab ? 'on' : ''}" aria-selected="${t === state.tab}">${TAB_NAMES[t]}</button>`).join('');
     for (const t of ['table', 'train', 'code']) $('tab-' + t).hidden = t !== state.tab;
   }
 

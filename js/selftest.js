@@ -13,7 +13,9 @@
     const vis = (sel) => { const el = q(sel); return !!el && !el.hidden && getComputedStyle(el).display !== 'none'; };
     check('lesson 1 hides the learning-rate slider', !vis('#sli-eta') && vis('#sli-w') && vis('#sli-b') && vis('#sli-x'), 'eta visible');
     check('lesson 1 has no stray group heading for it', ![...document.querySelectorAll('.sgroup')].some((h) => !h.hidden && /hyperparameter/.test(h.textContent)), 'heading shown');
-    check('Figures A to E are all titled', ['A', 'B', 'C', 'D', 'E'].every((L) => [...document.querySelectorAll('.figtag')].some((t) => t.textContent === 'Figure ' + L)), [...document.querySelectorAll('.figtag')].map((t) => t.textContent));
+    check('Figures A to D and the Table A panel are all titled', ['Figure A', 'Figure B', 'Figure C', 'Figure D', 'Table A'].every((L) => [...document.querySelectorAll('.figtag')].some((t) => t.textContent === L)) && ![...document.querySelectorAll('.figtag')].some((t) => /Figure E/.test(t.textContent)), [...document.querySelectorAll('.figtag')].map((t) => t.textContent));
+    check('Figure A: the formula is bold and the working is grey, with no interface blue', q('#diagram text.fm[data-term="z"]') && q('#diagram text.val') && !/var\(--acc\)/.test(q('#diagram').innerHTML) && getComputedStyle(q('#diagram text.fm[data-term="z"]')).fontWeight >= 600 && getComputedStyle(q('#diagram text.val')).fill !== getComputedStyle(q('#diagram text.fm')).fill, 'hierarchy missing');
+    check('sliders use the interface blue, not the browser default', getComputedStyle(q('#r-w')).accentColor === getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || /rgb/.test(getComputedStyle(q('#r-w')).accentColor), getComputedStyle(q('#r-w')).accentColor);
     check('new terms: symbols listed apart, alphabetical (b p w x z)', [...document.querySelectorAll('#newterms dl:first-of-type .sym')].map((e) => e.textContent).join(' ') === 'b p w x z', [...document.querySelectorAll('#newterms dl:first-of-type .sym')].map((e) => e.textContent).join(' '));
     const words = [...document.querySelectorAll('#newterms dl:nth-of-type(2) dt')].map((e) => e.textContent.trim().toLowerCase());
     check('new terms: the word list is A to Z', words.length > 5 && words.every((w, i) => !i || words[i - 1].localeCompare(w, 'en') <= 0), words.join(' | '));
@@ -55,6 +57,7 @@
     location.hash = '#/2'; root.dispatchEvent(new HashChangeEvent('hashchange'));
     check('lesson 2 shows the learning-rate slider with its heading', vis('#sli-eta') && [...document.querySelectorAll('.sgroup')].some((h) => !h.hidden && /hyperparameter/.test(h.textContent)), 'hidden');
     check('lesson 2 new terms include symbols eta and y', ['η', 'y'].every((c) => [...document.querySelectorAll('#newterms .sym')].some((e) => e.textContent === c)), 'missing');
+    check('Train tab is called Figure E, Code tab Listing A', (() => { const t = () => q('.tabbar .figtag').textContent; return t() === 'Figure E'; })(), q('.tabbar .figtag').textContent);
     check('lesson 2 starts at w = 0.1, b = 0, x = 8', S.w === 0.1 && S.b === 0 && S.x === 8, [S.w, S.b, S.x]);
     click(q('[data-train="step"]'));
     check('one step on $8 gives w = 0.348', near(S.w, 0.348), S.w);

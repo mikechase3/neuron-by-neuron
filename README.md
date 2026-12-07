@@ -47,4 +47,5 @@ brave-browser --headless=new --virtual-time-budget=5000 \
 | `js/lab.js`, `js/stepper.js` | The lab (diagram, sliders, curve, Table and Train tabs) and the Code tab stepper. |
 | `js/render.js`, `js/app.js` | Markup and KaTeX helpers; lesson pages, term lists, hover definitions, glossary, debug mode. |
 | `js/selftest.js` | Runs only with `selftest` in the address; clicks through the page and reports PASS/FAIL. |
+| `style-guide.html`, `js/styleguide.js` | The style guide: every colour with what it means, and the type scale; reads the real values from the stylesheet. Linked from the header in debug mode. |
 | `PLAN.md` | The design plan. |

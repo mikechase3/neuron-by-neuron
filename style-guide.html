@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style guide - One Neuron Lessons</title>
+<link rel="stylesheet" href="css/style.css">
+<script defer src="js/styleguide.js"></script>
+<script defer src="js/styleguide-page.js"></script>
+</head>
+<body class="doc">
+<header class="top">
+  <span class="brand">one-neuron</span>
+  <a href="index.html" class="back">&larr; Back to the lessons</a>
+  <span class="lesson-title">Style guide</span>
+  <span class="spacer"></span>
+  <span class="small">Theme:</span>
+  <button type="button" data-theme-set="">Follow my computer</button>
+  <button type="button" data-theme-set="light">Light</button>
+  <button type="button" data-theme-set="dark">Dark</button>
+</header>
+
+<main class="sg">
+  <section class="panel">
+    <div class="ph">What this page is</div>
+    <p>The colours and type the lessons use, and what each one means. It reads the real values from the stylesheet, so it cannot drift from the app. Change a colour in <code>css/style.css</code> and this page changes with it.</p>
+    <p><b>The one idea:</b> the formula and the symbols are what to remember, so they are full strength. The numbers put into them are the working, so they are grey. Blue is only ever the app itself (buttons, headings, hover), never a variable. Any colour that stands for a thing in the lesson (the offer, the boundary, the output) is a different colour from blue.</p>
+  </section>
+
+  <section class="panel">
+    <div class="ph">Colours <span class="small" id="theme-now"></span></div>
+    <table class="sgtable" id="colours"></table>
+  </section>
+
+  <section class="panel">
+    <div class="ph">Type</div>
+    <table class="sgtable" id="type"></table>
+  </section>
+
+  <section class="panel">
+    <div class="ph">Pieces, as they look in the lessons</div>
+    <div class="sgpieces">
+      <div><div class="small">a term you can hover (dotted underline)</div><span class="t">forward pass</span> &nbsp; <span class="t new">weight</span> <span class="small">(new in this lesson: bold)</span></div>
+      <div><div class="small">a button that sets the lab</div><button type="button" class="try">w = 0.5, b = &minus;2</button></div>
+      <div><div class="small">figure label</div><span class="figtag">Figure D</span> Output for every offer</div>
+      <div><div class="small">rule tag</div><span class="branch algebra">algebra</span> <span class="branch calculus">calculus</span></div>
+      <div><div class="small">watch-out box</div><div class="callout" style="max-width:340px"><b>Watch out:</b> a gradient is not the new weight.</div></div>
+      <div><div class="small">accept and reject</div><b class="ok">accept</b> &nbsp; <b class="bad">reject</b></div>
+      <div><div class="small">formula and working (Figure A)</div>
+        <svg viewBox="0 0 220 64" width="220" role="img" aria-label="Example of formula and working">
+          <text x="110" y="20" text-anchor="middle" font-size="15" class="fm">z = w·x + b</text>
+          <line x1="20" y1="28" x2="200" y2="28" stroke="var(--line)"/>
+          <text x="110" y="44" text-anchor="middle" font-size="12" class="val">= 0.50 · 1 + (−2.00)</text>
+          <text x="110" y="60" text-anchor="middle" font-size="13" class="val">= −1.50</text></svg></div>
+      <div><div class="small">legend keys (Figure D)</div><span class="key" style="display:flex;gap:14px"><span><i class="kdot"></i> current offer</span><span><i class="kdash"></i> boundary</span><span><i class="kthr"></i> threshold</span><span><i class="kline"></i> output</span></span></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

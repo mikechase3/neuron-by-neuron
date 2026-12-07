@@ -75,7 +75,7 @@ button.try { font-size: 13px; padding: 1px 8px; margin: 2px 2px; border-color: v
 .srow .sn { display: block; font-size: 11px; font-weight: 400; color: var(--mut); line-height: 1.1; }
 .sgroup { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--mut); margin: 8px 0 0; border-bottom: 1px solid var(--line); }
 .sgroup[hidden], .sli[hidden] { display: none; }
-.srow input[type=range] { width: 100%; }
+.srow input[type=range] { width: 100%; accent-color: var(--acc); }  /* the interface blue, not the browser's bright default */
 .srow input[type=number] { width: 74px; text-align: right; }
 .srow input.out { border-color: var(--acc2); }
 .srow .zero { position: relative; }
@@ -84,6 +84,9 @@ button.try { font-size: 13px; padding: 1px 8px; margin: 2px 2px; border-color: v
 .arith .katex-display { margin: 2px 0; text-align: left; }
 .arith .katex-display > .katex { text-align: left; }
 svg text { fill: var(--fg); font-family: ui-monospace, Menlo, monospace; }
+svg .fm { font-weight: 700; }           /* the formula and symbols: what to remember */
+svg .val { fill: var(--mut); }          /* numbers put into them: the working */
+svg .vv.ok { fill: var(--ok); } svg .vv.bad { fill: var(--bad); }
 .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: -2px -2px 8px; }
 .tabbar button { border-radius: 6px 6px 0 0; border-bottom: none; }
 .tabbar button.on { background: var(--soft); border-color: var(--acc); font-weight: 600; }
@@ -173,3 +176,15 @@ body.debug .reading h2:not(:first-child)::before { content: "R" counter(sec) "  
 body.debug #math { counter-reset: mrow; }
 body.debug #math .mathrow { counter-increment: mrow; position: relative; }
 body.debug #math .mathrow::before { content: "M" counter(mrow); position: absolute; right: 0; top: 4px; color: var(--acc2); font: 11px ui-monospace, Menlo, monospace; }
+
+/* style guide page */
+body.doc { overflow: auto; height: auto; }
+.sg { max-width: 1100px; margin: 0 auto; padding: 14px; }
+.top .back { color: var(--acc); text-decoration: none; }
+.sgtable { border-collapse: collapse; width: 100%; font-size: 13px; }
+.sgtable th, .sgtable td { border-bottom: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: middle; }
+.sgtable th { color: var(--mut); font-weight: 600; }
+.sgtable .mono { font-size: 12px; color: var(--mut); }
+.sw { display: inline-block; width: 44px; height: 24px; border-radius: 5px; border: 1px solid var(--line); vertical-align: middle; }
+.sgpieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.sgpieces .small { margin-bottom: 4px; }

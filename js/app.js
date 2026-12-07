@@ -113,7 +113,7 @@
     const S = Lab.state;
     $('dbg').innerHTML = `<b>debug</b> · lesson ${cur.id} · w=${S.w} b=${S.b} x=${S.x} η=${S.eta} act=${S.act} tab=${S.tab} · steps=${S.steps} epochs=${S.epochs}<br>` +
       `${R.esc(lint(cur))}${debugSaved ? '' : ' · (could not save this setting: localStorage is blocked)'}<br>` +
-      `handles: Figure A-E in the lab, R1.. reading sections, M1.. math rows`;
+      `handles: Figures A-D, Table A / Figure E / Listing A (the tabbed panel), in the lab, R1.. reading sections, M1.. math rows`;
   }
   function setDebug(on, save) {
     document.body.classList.toggle('debug', on);

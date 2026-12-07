@@ -30,6 +30,7 @@ training, the loop as code, the loss, and a hidden layer.
 - **Right column:** the math list keeps a lesson's rules (`group: 'rules'`, tagged `branch: 'algebra'` or
   `'calculus'`) in a collapsed "Math rules used here" box. "New in this lesson" lists symbols first (`kind: 'symbol'` in `glossary.js`), then
   the terms A to Z. The Glossary drawer is the full dictionary.
+- **Colour meaning (style guide, `style-guide.html`):** the formula and symbols are full strength; the numbers put into them are grey (the working). Interface blue is for the app itself (headings, buttons, hover, slider fill) and is never a variable. Orange is the current offer, purple the decision boundary, teal the neuron's output, green accept, red reject. The tabbed panel is called Table A, Figure E (Train) or Listing A (Code) by what it shows.
 - **Debug mode:** header checkbox, saved in localStorage. Author view only: live state, term-id check,
   term ids in callouts, and R/M handles for reading sections and math rows. Off for students.
 - **Reset** returns the lab to the current lesson's starting state (lesson 1: w = 0.5, b = -2, x = $1;
