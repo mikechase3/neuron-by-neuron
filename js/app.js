@@ -1,7 +1,7 @@
 // Lesson pages (#/1, #/2 ...), the reading and math columns, hover definitions, the glossary drawer.
 (function (root) {
   'use strict';
-  const { LESSONS, GLOSSARY, Lab, R } = root;
+  const { LESSONS, GLOSSARY, Lab, SamplingLab, R } = root;
   const $ = (id) => document.getElementById(id);
   let cur = LESSONS[0];
 
@@ -42,13 +42,21 @@
     return missing.length ? `UNDEFINED TERM IDS: ${missing.join(', ')}` : `all ${used.size} term ids used here are defined`;
   }
 
+  function populateLessons() {
+    $('lesson-title').innerHTML = LESSONS.map((l) =>
+      `<option value="${l.id}">Lesson ${l.id} of ${LESSONS.length}: ${R.esc(l.title)}</option>`).join('');
+  }
+
   function show(lesson, resetLab) {
     cur = lesson;
     const i = LESSONS.indexOf(lesson);
-    $('lesson-title').textContent = `Lesson ${lesson.id} of ${LESSONS.length}: ${lesson.title}`;
+    $('lesson-title').value = String(lesson.id);
     document.title = `Lesson ${lesson.id}: ${lesson.title}`;
     $('prev').disabled = i === 0;
     $('next').disabled = i === LESSONS.length - 1;
+    const isSampling = lesson.mode === 'sampling';
+    $('neuron-lab').hidden = isSampling;
+    $('sampling-lab').hidden = !isSampling;
     $('reading').innerHTML = `<h2 style="color:var(--fg);font-size:19px">${R.esc(lesson.title)}</h2>` + R.markup(lesson.reading, GLOSSARY, lesson.newTerms);
     $('reading').scrollTop = 0;
     const main = lesson.math.filter((m) => m.group !== 'rules'), alg = lesson.math.filter((m) => m.group === 'rules');
@@ -61,6 +69,14 @@
 
   function resetToStart() {
     const s = cur.start;
+    if (cur.mode === 'sampling') {
+      SamplingLab.set(Object.assign({
+        widget: cur.widget || 'bars',
+        sliders: cur.sliders.slice(),
+        switches: (cur.switches || []).slice(),
+      }, s), true);
+      return;
+    }
     Lab.state.tabs = cur.tabs.slice();
     Lab.state.sliders = cur.sliders.slice();
     Lab.set({ w: s.w, b: s.b, x: s.x, act: s.act, eta: s.eta, tab: s.tab }, false, true);
@@ -106,7 +122,7 @@
         activeEl.classList.add('term-active');
       }
       let html = terms.map(({ id, g }, i) => {
-        const where = g.lesson === cur.id ? 'new in this lesson' : g.lesson > 8 ? 'parked for a later lesson' : `from lesson ${g.lesson}`;
+        const where = g.lesson === cur.id ? 'new in this lesson' : g.lesson > LESSONS.length ? 'parked for a later lesson' : `from lesson ${g.lesson}`;
         const ctx = i > 0 ? '<div class="ctx">part of</div>' : '';
         return `<div class="term-entry${i > 0 ? ' sep' : ''}">${ctx}<b>${R.esc(g.label)}</b><div>${R.esc(g.def)}</div>` +
           `<div class="src">${where}</div><div class="dbg src">term id: ${R.esc(id)}</div></div>`;
@@ -136,7 +152,7 @@
       (byLesson[g.lesson] = byLesson[g.lesson] || []).push([id, g]);
     }
     const html = Object.keys(byLesson).sort((a, b) => a - b).map((n) =>
-      `<h3>${Number(n) > 8 ? 'Parked for later' : 'Lesson ' + n}</h3>` + termLists(byLesson[n], false)).join('');
+      `<h3>${Number(n) > LESSONS.length ? 'Parked for later' : 'Lesson ' + n}</h3>` + termLists(byLesson[n], false)).join('');
     $('glossary-body').innerHTML = html || `<p class="nomatch">Nothing matches "${R.esc(query)}".</p>`;
   }
 
@@ -188,12 +204,18 @@
   const DEBUG_KEY = 'one-neuron-debug';
   let debugSaved = true;
   function debugReadout() {
-    const S = Lab.state, info = $('dbg-info');
+    const info = $('dbg-info');
     if (!info) return;
-    info.innerHTML = `<b>debug</b> · lesson ${cur.id} · w=${S.w} b=${S.b} x=${S.x} η=${S.eta} act=${S.act} tab=${S.tab} · steps=${S.steps} epochs=${S.epochs} · theme=${themeMode} hints=${hintsOn ? 'on' : 'off'} maxHoverStack=${maxHoverStack}<br>` +
+    const isSmp = cur.mode === 'sampling';
+    const S = isSmp ? SamplingLab.state : Lab.state;
+    const stateStr = isSmp
+      ? `w=${S.w} b=${S.b} x=${S.x} T=${S.T} topK=${S.topK} topP=${S.topP} minP=${S.minP} order=${S.order} shift=${S.shift} rp=${S.repeatPenalty}`
+      : `w=${S.w} b=${S.b} x=${S.x} η=${S.eta} act=${S.act} tab=${S.tab} · steps=${S.steps} epochs=${S.epochs}`;
+    info.innerHTML = `<b>debug</b> · lesson ${cur.id} · ${stateStr} · theme=${themeMode} hints=${hintsOn ? 'on' : 'off'} maxHoverStack=${maxHoverStack}<br>` +
       `${R.esc(lint(cur))}${debugSaved ? '' : ' · (could not save this setting: localStorage is blocked)'}<br>` +
-      `handles: Figures A-D, Table A / Figure E / Listing A (the tabbed panel), in the lab, R1.. reading sections, M1.. math rows`;
+      `handles: Figures A-${isSmp ? 'C' : 'D, Table A / Figure E / Listing A (the tabbed panel)'}, in the lab, R1.. reading sections, M1.. math rows`;
   }
+  const setActiveLab = (patch) => (cur.mode === 'sampling' ? SamplingLab.set(patch) : Lab.set(patch));
   // Live runtime config exposed on window.Debug while debug mode is on.
   const debugApi = {
     get maxHoverStack() { return maxHoverStack; },
@@ -204,16 +226,32 @@
     set theme(v) { setTheme(String(v), true); },
     get lesson() { return cur.id; },
     set lesson(v) { const n = Number(v); if (LESSONS.some((l) => l.id === n)) location.hash = '#/' + n; },
-    get w() { return Lab.state.w; },
-    set w(v) { if (Number.isFinite(Number(v))) Lab.set({ w: Number(v) }); },
-    get b() { return Lab.state.b; },
-    set b(v) { if (Number.isFinite(Number(v))) Lab.set({ b: Number(v) }); },
-    get x() { return Lab.state.x; },
-    set x(v) { if (Number.isFinite(Number(v))) Lab.set({ x: Math.min(10, Math.max(0, Math.round(Number(v)))) }); },
+    get w() { return (cur.mode === 'sampling' ? SamplingLab.state : Lab.state).w; },
+    set w(v) { if (Number.isFinite(Number(v))) setActiveLab({ w: Number(v) }); },
+    get b() { return (cur.mode === 'sampling' ? SamplingLab.state : Lab.state).b; },
+    set b(v) { if (Number.isFinite(Number(v))) setActiveLab({ b: Number(v) }); },
+    get x() { return (cur.mode === 'sampling' ? SamplingLab.state : Lab.state).x; },
+    set x(v) { if (Number.isFinite(Number(v))) setActiveLab({ x: Math.min(10, Math.max(0, Math.round(Number(v)))) }); },
     get eta() { return Lab.state.eta; },
     set eta(v) { if (Number.isFinite(Number(v)) && Number(v) > 0) Lab.set({ eta: Number(v) }); },
     get act() { return Lab.state.act; },
     set act(v) { if (root.Neuron && root.Neuron.ACTIVATIONS[v]) Lab.set({ act: v }); },
+    get T() { return SamplingLab.state.T; },
+    set T(v) { if (Number.isFinite(Number(v)) && Number(v) >= 0) SamplingLab.set({ T: Number(v) }); },
+    get topK() { return SamplingLab.state.topK; },
+    set topK(v) { if (Number.isFinite(Number(v))) SamplingLab.set({ topK: Math.max(0, Math.round(Number(v))) }); },
+    get topP() { return SamplingLab.state.topP; },
+    set topP(v) { if (Number.isFinite(Number(v))) SamplingLab.set({ topP: Math.min(1, Math.max(0.1, Number(v))) }); },
+    get minP() { return SamplingLab.state.minP; },
+    set minP(v) { if (Number.isFinite(Number(v))) SamplingLab.set({ minP: Math.min(1, Math.max(0, Number(v))) }); },
+    get repeatLastN() { return SamplingLab.state.repeatLastN; },
+    set repeatLastN(v) { if (Number.isFinite(Number(v))) SamplingLab.set({ repeatLastN: Math.max(0, Math.round(Number(v))) }); },
+    get repeatPenalty() { return SamplingLab.state.repeatPenalty; },
+    set repeatPenalty(v) { if (Number.isFinite(Number(v))) SamplingLab.set({ repeatPenalty: Number(v) }); },
+    get presPenalty() { return SamplingLab.state.presPenalty; },
+    set presPenalty(v) { if (Number.isFinite(Number(v))) SamplingLab.set({ presPenalty: Number(v) }); },
+    get freqPenalty() { return SamplingLab.state.freqPenalty; },
+    set freqPenalty(v) { if (Number.isFinite(Number(v))) SamplingLab.set({ freqPenalty: Number(v) }); },
     reset() { resetToStart(); },
   };
   function setStyleGuide(on) {
@@ -247,6 +285,8 @@
 
   function init() {
     Lab.init();
+    SamplingLab.init();
+    populateLessons();
     bindCallout();
     glossary();
     let wasDebug = '0', wasHints = '1', wasTheme = 'auto';
@@ -268,6 +308,8 @@
     $('toggle-hints').addEventListener('click', () => setHints(!hintsOn, true));
     $('debug-toggle').addEventListener('click', () => setDebug(!document.body.classList.contains('debug'), true));
     Lab.onRender(debugReadout);
+    SamplingLab.onRender(debugReadout);
+    $('lesson-title').addEventListener('change', (e) => { location.hash = '#/' + e.target.value; });
     $('open-glossary-2').addEventListener('click', (e) => { e.preventDefault(); setGlossary(true); });
     $('prev').addEventListener('click', () => { const i = LESSONS.indexOf(cur); if (i > 0) location.hash = '#/' + LESSONS[i - 1].id; });
     $('next').addEventListener('click', () => { const i = LESSONS.indexOf(cur); if (i < LESSONS.length - 1) location.hash = '#/' + LESSONS[i + 1].id; });
@@ -286,6 +328,7 @@
     $('reading').addEventListener('click', (e) => {
       const b = e.target.closest('button.try'); if (!b) return;
       const patch = JSON.parse(b.dataset.set);
+      if (cur.mode === 'sampling') { SamplingLab.set(patch); return; }
       if ('tab' in patch && !Lab.state.tabs.includes(patch.tab)) delete patch.tab;
       Lab.set(patch);
     });

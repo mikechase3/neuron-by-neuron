@@ -6,7 +6,7 @@ const { LESSONS } = require('../js/lessons.js');
 const { GLOSSARY } = require('../js/glossary.js');
 let fails = 0;
 const check = (name, ok, got) => { if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ' (got ' + got + ')'}`); };
-const SLIDER_KEYS = ['w', 'b', 'x', 'eta'];
+const SLIDER_KEYS = ['w', 'b', 'x', 'eta', 'T', 'topK', 'topP', 'minP', 'repeatLastN', 'repeatPenalty', 'presPenalty', 'freqPenalty', 'unr1', 'unr5', 'baseP', 'oddsRatio'];
 
 for (const L of LESSONS) {
   const used = new Set([...L.reading.matchAll(/\{\{(\w+)/g)].map((m) => m[1]));

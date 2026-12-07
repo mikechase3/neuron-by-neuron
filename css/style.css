@@ -1,16 +1,16 @@
 :root {
   --bg: #f6f5f1; --panel: #ffffff; --fg: #1d1d1b; --mut: #6b6a65; --line: #dcd9d1;
-  --acc: #2f6fb0; --acc2: #c0582b; --ref: #7a4fb5; --out: #0e8a8a; --ok: #2e8b57; --bad: #b23a3a; --hl: #fff3c4; --soft: #f0eee8;
+  --acc: #2f6fb0; --acc2: #c0582b; --ref: #7a4fb5; --out: #0e8a8a; --ok: #2e8b57; --bad: #b23a3a; --unr: #8d6e3f; --hl: #fff3c4; --soft: #f0eee8;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #18191b; --panel: #222326; --fg: #e8e6e1; --mut: #9a988f; --line: #393a3e;
-    --acc: #6fa8e0; --acc2: #e08a5c; --ref: #b394e0; --out: #4cc9c9; --ok: #5fbf86; --bad: #e07070; --hl: #4a4220; --soft: #2a2b2f;
+    --acc: #6fa8e0; --acc2: #e08a5c; --ref: #b394e0; --out: #4cc9c9; --ok: #5fbf86; --bad: #e07070; --unr: #c9a66b; --hl: #4a4220; --soft: #2a2b2f;
   }
 }
 :root[data-theme="dark"] {
   --bg: #18191b; --panel: #222326; --fg: #e8e6e1; --mut: #9a988f; --line: #393a3e;
-  --acc: #6fa8e0; --acc2: #e08a5c; --ref: #b394e0; --out: #4cc9c9; --ok: #5fbf86; --bad: #e07070; --hl: #4a4220; --soft: #2a2b2f;
+  --acc: #6fa8e0; --acc2: #e08a5c; --ref: #b394e0; --out: #4cc9c9; --ok: #5fbf86; --bad: #e07070; --unr: #c9a66b; --hl: #4a4220; --soft: #2a2b2f;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -28,7 +28,7 @@ code, pre, .mono { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace
 /* header */
 .top { height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
 .brand { font-weight: 700; }
-.lesson-title { font-weight: 600; font-size: 15px; min-width: 360px; text-align: center; }
+.lesson-title { font-weight: 600; font-size: 14px; min-width: 360px; max-width: 480px; }
 .spacer { flex: 1; }
 .badge { font-size: 11px; color: var(--mut); border: 1px dashed var(--line); border-radius: 10px; padding: 1px 8px; }
 
@@ -218,3 +218,31 @@ body.doc .lesson-title { min-width: 0; justify-self: center; }
 .sw { display: inline-block; width: 44px; height: 24px; border-radius: 5px; border: 1px solid var(--line); vertical-align: middle; }
 .sgpieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .sgpieces .small { margin-bottom: 4px; }
+
+/* sampling lab (lessons 4 to 15) */
+.unr { color: var(--unr); }
+.bar-list { display: flex; flex-direction: column; gap: 6px; }
+.bar-row { display: grid; grid-template-columns: 72px 104px 1fr 56px; gap: 8px; align-items: center; font-size: 13px; }
+.bar-word { font-weight: 700; font-family: ui-monospace, Menlo, monospace; }
+.bar-score { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--mut); text-align: right; }
+.bar-track { height: 18px; background: var(--soft); border-radius: 4px; overflow: hidden; border: 1px solid var(--line); }
+.bar-fill { height: 100%; transition: width .12s ease; }
+.bar-fill.ok { background: var(--ok); }
+.bar-fill.bad { background: var(--bad); }
+.bar-fill.unr { background: var(--unr); }
+.bar-pct { font-family: ui-monospace, Menlo, monospace; text-align: right; font-weight: 600; }
+.bar-row.cut .bar-word, .bar-row.cut .bar-score { text-decoration: line-through; color: var(--mut); opacity: .7; }
+.bar-row.cut .bar-track { background: transparent; border-style: dashed; opacity: .55; }
+.bar-row.cut .bar-fill { width: 0 !important; }
+.bar-row.cut .bar-pct { color: var(--mut); font-weight: 400; font-style: italic; }
+.sumstrip { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 13px; }
+.sumstrip b { font-family: ui-monospace, Menlo, monospace; }
+.sw-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
+.sw-label { font-size: 12px; color: var(--mut); }
+.tok-strip { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 6px 0; }
+.tok { display: inline-block; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line); background: var(--soft); font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--mut); }
+.tok.in { border-color: var(--acc); color: var(--fg); background: var(--hl); font-weight: 600; }
+.tok.in.ans { border-color: var(--acc2); }
+.tok-edge { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--acc); font-weight: 700; padding: 0 2px; }
+.roll-out { font-size: 12px; color: var(--mut); font-family: ui-monospace, Menlo, monospace; }
+.warn-note { background: var(--hl); border-left: 4px solid var(--acc2); padding: 5px 8px; border-radius: 4px; font-size: 12.5px; margin-top: 6px; }

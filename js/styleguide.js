@@ -17,6 +17,7 @@
     { v: '--out', name: 'Teal', use: 'The neuron\'s output: the curve, its offer dots, the activation sketches.' },
     { v: '--ok', name: 'Green', use: 'The word "accept".' },
     { v: '--bad', name: 'Red', use: 'The word "reject".' },
+    { v: '--unr', name: 'Amber (unreadable)', use: 'Unreadable replies ("maybe", "well") that a program waiting for accept or reject cannot use.' },
   ];
   if (typeof module !== 'undefined' && module.exports) module.exports = { TOKENS };
   else root.TOKENS = TOKENS;

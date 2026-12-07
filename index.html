@@ -8,10 +8,12 @@
 <link rel="stylesheet" href="css/style.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="js/neuron.js"></script>
+<script defer src="js/sampling.js"></script>
 <script defer src="js/glossary.js"></script>
 <script defer src="js/lessons.js"></script>
 <script defer src="js/render.js"></script>
 <script defer src="js/lab.js"></script>
+<script defer src="js/sampling-lab.js"></script>
 <script defer src="js/stepper.js"></script>
 <script defer src="js/styleguide.js"></script>
 <script defer src="js/styleguide-page.js"></script>
@@ -22,7 +24,7 @@
 <header class="top">
   <span class="brand">one-neuron</span>
   <button id="prev" type="button">&larr; Back</button>
-  <span id="lesson-title" class="lesson-title"></span>
+  <select id="lesson-title" class="lesson-title" aria-label="Choose a lesson"></select>
   <button id="next" type="button">Next &rarr;</button>
   <span class="spacer"></span>
   <button id="reset-lesson" type="button" title="Put the lab back where this lesson starts">Reset to lesson start</button>
@@ -50,6 +52,7 @@
       </div>
     </div>
 
+    <div id="neuron-lab">
     <div class="panel" id="fig-a">
       <div class="ph"><span><span class="figtag">Figure A</span> The neuron</span></div>
       <svg id="diagram" viewBox="0 0 760 184" width="100%" role="img" aria-label="The neuron with its current numbers"></svg>
@@ -79,6 +82,8 @@
       <div id="tab-train" class="tab"></div>
       <div id="tab-code" class="tab"></div>
     </div>
+    </div>
+    <div id="sampling-lab" hidden></div>
   </section>
 
   <section class="col math" aria-label="Math and terms">
