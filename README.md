@@ -5,6 +5,14 @@ responder in the Ultimatum Game. Each lesson has three columns: a reading, a lab
 step through, and the lesson's math (rendered with KaTeX, with a plain-text version of every formula).
 Every term and symbol shows its definition when you hover it.
 
+The lab panels are lettered so the page can be talked about: **Figure A** the neuron, **B** the
+activation function, **C** the controls (w, b, x, and η from lesson 2), **D** the output curve,
+**E** the Table / Train / Code tabs. A control appears in the lesson that teaches it. The right column
+lists the lesson's new symbols (variables) apart from its new terms (A to Z), and keeps the lesson's
+algebra rules in a collapsed "Algebra basics" box. The **debug** checkbox in the header (author view,
+remembered in the browser) adds the live numbers, a term-id check, term ids in hover callouts, and
+handles for the reading sections (R1, R2 ...) and math rows (M1, M2 ...).
+
 **Widescreen only:** laid out for a 1920x1080 screen at 100% zoom.
 
 ## Lessons
@@ -24,6 +32,7 @@ to load KaTeX; without it the formulas show as TeX source.
 
 ```bash
 node tests/neuron.test.cjs                       # the math, against every number quoted in the lessons
+node tests/content.test.cjs                      # the lesson and glossary data: term ids, symbols, sliders per lesson
 brave-browser --headless=new --virtual-time-budget=5000 \
   --dump-dom "file://$PWD/index.html#/1/selftest" | grep -E 'PASS|FAIL'   # drives the real page
 ```
@@ -34,8 +43,8 @@ brave-browser --headless=new --virtual-time-budget=5000 \
 | --- | --- |
 | `js/neuron.js` | The math only (activations, forward pass, one training step, epoch, loss). Used by the page and the tests. |
 | `js/lessons.js` | Lesson content as data: reading, math, new terms, starting state. |
-| `js/glossary.js` | Every term and symbol, with the lesson that introduces it. |
+| `js/glossary.js` | Every term and symbol, with the lesson that introduces it. `kind: 'symbol'` entries are listed apart from the words. |
 | `js/lab.js`, `js/stepper.js` | The lab (diagram, sliders, curve, Table and Train tabs) and the Code tab stepper. |
-| `js/render.js`, `js/app.js` | Markup and KaTeX helpers; lesson pages, hover definitions, glossary. |
+| `js/render.js`, `js/app.js` | Markup and KaTeX helpers; lesson pages, term lists, hover definitions, glossary, debug mode. |
 | `js/selftest.js` | Runs only with `selftest` in the address; clicks through the page and reports PASS/FAIL. |
 | `PLAN.md` | The design plan. |

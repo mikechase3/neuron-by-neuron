@@ -5,15 +5,17 @@
   const N = root.Neuron, R = root.R;
   const $ = (id) => document.getElementById(id);
 
+  // group: what kind of number it is. Parameters are what training changes; the input is what you feed in;
+  // a hyperparameter is a setting you choose. (Only parameters are "parameters" in the glossary sense.)
   const SLIDERS = [
-    { key: 'w', term: 'w', min: -3, max: 3, step: 0.01, d: 2 },
-    { key: 'b', term: 'b', min: -6, max: 6, step: 0.01, d: 2 },
-    { key: 'x', term: 'x', min: 0, max: 10, step: 1, d: 0, money: true },
-    { key: 'eta', term: 'eta', label: 'η', min: 0.01, max: 1, step: 0.01, d: 2 },
+    { key: 'w', term: 'w', name: 'weight', group: 'Parameters (trained)', min: -3, max: 3, step: 0.01, d: 2 },
+    { key: 'b', term: 'b', name: 'bias', group: 'Parameters (trained)', min: -6, max: 6, step: 0.01, d: 2 },
+    { key: 'x', term: 'x', name: 'offer ($)', group: 'Input (you choose)', min: 0, max: 10, step: 1, d: 0, money: true },
+    { key: 'eta', term: 'eta', label: 'η', name: 'learning rate', group: 'Training setting (hyperparameter)', min: 0.01, max: 1, step: 0.01, d: 2 },
   ];
 
   const state = {
-    w: 0.5, b: -2, x: 1, act: 'sigmoid', eta: 0.1, tab: 'table', tabs: ['table'],
+    w: 0.5, b: -2, x: 1, act: 'sigmoid', eta: 0.1, tab: 'table', tabs: ['table'], sliders: ['w', 'b', 'x'],
     epochs: 0, steps: 0, losses: [], last: null,
   };
   const listeners = [];
@@ -79,11 +81,16 @@
 
   // ---------- sliders + typed values ----------
   function buildSliders() {
-    $('sliders').innerHTML = SLIDERS.map((s) => `
-      <div class="srow"><span class="sl t" data-term="${s.term}">${s.label || s.key}</span>
-        <input type="range" id="r-${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" aria-label="${s.key}">
-        <input type="number" id="n-${s.key}" step="${s.step}" aria-label="${s.key} value"></div>
-      ${s.key === 'w' || s.key === 'b' ? `<div class="ticks"><span>${s.min}</span><span>0</span><span>${s.max}</span></div>` : ''}`).join('');
+    let lastGroup = null;
+    $('sliders').innerHTML = SLIDERS.map((s) => {
+      const head = s.group !== lastGroup ? `<div class="sgroup" data-group="${s.group}">${s.group}</div>` : '';
+      lastGroup = s.group;
+      return `${head}<div class="sli" id="sli-${s.key}">
+      <div class="srow"><span class="sl"><span class="t" data-term="${s.term}">${s.label || s.key}</span><span class="sn">${s.name}</span></span>
+        <input type="range" id="r-${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" aria-label="${s.name}">
+        <input type="number" id="n-${s.key}" step="${s.step}" aria-label="${s.name} value"></div>
+      ${s.key === 'w' || s.key === 'b' ? `<div class="ticks"><span>${s.min}</span><span>0</span><span>${s.max}</span></div>` : ''}</div>`;
+    }).join('');
     for (const s of SLIDERS) {
       $('r-' + s.key).addEventListener('input', (e) => set({ [s.key]: Number(e.target.value) }));
       $('n-' + s.key).addEventListener('change', (e) => {
@@ -95,7 +102,15 @@
       });
     }
   }
+  // A slider shows only in the lessons that teach it. A group heading shows when any of its sliders does.
+  function showSliders() {
+    for (const s of SLIDERS) $('sli-' + s.key).hidden = !state.sliders.includes(s.key);
+    for (const h of $('sliders').querySelectorAll('.sgroup')) {
+      h.hidden = !SLIDERS.some((s) => s.group === h.dataset.group && state.sliders.includes(s.key));
+    }
+  }
   function syncSliders() {
+    showSliders();
     for (const s of SLIDERS) {
       const v = state[s.key], r = $('r-' + s.key), n = $('n-' + s.key);
       r.value = Math.min(s.max, Math.max(s.min, v));
@@ -136,7 +151,11 @@
     let ticks = ''; for (let o = 0; o <= 10; o += 1) ticks += `<line x1="${X(o)}" y1="${B}" x2="${X(o)}" y2="${B + 4}" stroke="var(--mut)"/>` + (o % 2 === 0 ? `<text x="${X(o)}" y="${B + 16}" font-size="11" text-anchor="middle">$${o}</text>` : '');
     const yt = [lo, A.threshold, hi].map((v) => `<text x="${L - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end">${R.fmt(v, Math.abs(v) < 10 ? 2 : 0)}</text>`).join('');
     const ff = N.fiftyFifty(state.w, state.b);
-    const ffLine = state.act === 'sigmoid' && ff !== null && ff >= 0 && ff <= 10 ? `<line x1="${X(ff)}" y1="${T}" x2="${X(ff)}" y2="${B}" stroke="var(--acc2)" stroke-dasharray="2 4"/>` : '';
+    const ffOn = state.act === 'sigmoid' && ff !== null && ff >= 0 && ff <= 10;
+    // Label the dotted line where the curve is not: lower right of a line in the left half, upper left otherwise.
+    const ffLeft = ffOn && X(ff) > 220;
+    const ffLine = ffOn ? `<line x1="${X(ff)}" y1="${T}" x2="${X(ff)}" y2="${B}" stroke="var(--ref)" stroke-width="2" stroke-dasharray="2 4"/>` +
+      `<text x="${X(ff) + (ffLeft ? -5 : 5)}" y="${ffLeft ? T + 10 : B - 6}" font-size="10" text-anchor="${ffLeft ? 'end' : 'start'}" style="fill:var(--ref)" data-term="fifty">50/50 point $${R.fmt(ff)}</text>` : '';
     const ylab = A.probability ? 'P(accept) = σ(z)' : `a(z) = ${A.name}, not a probability`;
     const cur = out(state.x).a;
     $('curve').innerHTML = `
@@ -147,14 +166,17 @@
       <circle cx="${X(state.x)}" cy="${Math.max(T, Math.min(B, Y(cur)))}" r="5.5" fill="var(--acc2)"/>
       <text x="${(L + Rr) / 2}" y="${B + 36}" font-size="12" text-anchor="middle" data-term="x">Offer to the responder ($ of a $10 pot)</text>
       <text x="12" y="${(T + B) / 2}" font-size="12" text-anchor="middle" transform="rotate(-90 12 ${(T + B) / 2})" data-term="${A.probability ? 'p' : 'activation'}">${ylab}</text>
-      <text x="${Rr}" y="${Y(A.threshold) - 4}" font-size="10" text-anchor="end" style="fill:var(--mut)">accept above this line</text>`;
+      <text x="${state.w >= 0 ? L + 4 : Rr}" y="${Y(A.threshold) - 4}" font-size="10" text-anchor="${state.w >= 0 ? 'start' : 'end'}" style="fill:var(--mut)">decision threshold: accept at or above</text>`;
+    $('curve-key').innerHTML = `<span><i class="kdot"></i> current offer ($${state.x})</span>` +
+      (ffOn ? `<span><i class="kdash"></i> <span class="t" data-term="fifty">50/50 point</span> ($${R.fmt(ff)})</span>` : '') +
+      `<span><i class="kline"></i> the neuron's output</span>`;
   }
 
   // ---------- tabs ----------
   const TAB_NAMES = { table: 'Table', train: 'Train', code: 'Code' };
   function tabbar() {
-    $('tiles').hidden = state.tab === 'code';  // the code trains a sigmoid; give the code room
-    $('tabbar').innerHTML = state.tabs.map((t) => `<button type="button" role="tab" data-tab="${t}" class="${t === state.tab ? 'on' : ''}" aria-selected="${t === state.tab}">${TAB_NAMES[t]}</button>`).join('');
+    $('fig-b').hidden = state.tab === 'code';  // the code trains a sigmoid; give the code room
+    $('tabbar').innerHTML = '<span class="figtag">Figure E</span>' + state.tabs.map((t) => `<button type="button" role="tab" data-tab="${t}" class="${t === state.tab ? 'on' : ''}" aria-selected="${t === state.tab}">${TAB_NAMES[t]}</button>`).join('');
     for (const t of ['table', 'train', 'code']) $('tab-' + t).hidden = t !== state.tab;
   }
 

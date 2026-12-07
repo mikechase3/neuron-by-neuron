@@ -23,6 +23,15 @@ training, the loop as code, the loss, and a hidden layer.
 +----------------------+------------------------------------------+-------------------------+
 ```
 
+- **Figures (added 2026-12-06):** each lab panel has a letter in its title: A the neuron, B activation
+  function, C controls, D output for every offer, E tabs. The reading names them ("Figure D").
+  Figure C groups its sliders as Parameters (trained: w, b), Input (x) and Training setting
+  (hyperparameter: η); a slider shows only in the lesson that teaches it (`sliders` in `lessons.js`).
+- **Right column:** the math list keeps a lesson's algebra rules (`group: 'algebra'`) in a collapsed
+  "Algebra basics" box. "New in this lesson" lists symbols first (`kind: 'symbol'` in `glossary.js`), then
+  the terms A to Z. The Glossary drawer is the full dictionary.
+- **Debug mode:** header checkbox, saved in localStorage. Author view only: live state, term-id check,
+  term ids in callouts, and R/M handles for reading sections and math rows. Off for students.
 - **Reset** returns the lab to the current lesson's starting state (lesson 1: w = 0.5, b = -2, x = $1;
   lesson 2: w = 0.1, b = 0, x = $8).
 - **Hover definitions:** every term and symbol (w, b, x, z, p, y, η, σ, P(reject), L, ∂L/∂w ...) is

@@ -10,6 +10,36 @@
     return LESSONS.find((l) => l.id === n) || LESSONS[0];
   }
 
+  // Terms as two lists: symbols (variables, one per line, by symbol) and words (A to Z).
+  // A leading symbol or digit does not decide where a word files: '∂ (partial)' files under d (sort: 'del').
+  const sortKey = (g) => String(g.sort || g.sym || g.label).toLowerCase().replace(/^[^a-z0-9\u0370-\u03ff]+/, '');
+  const byKey = (a, b) => sortKey(a[1]).localeCompare(sortKey(b[1]), 'en');
+  function termLists(entries, withLesson) {
+    const sym = entries.filter(([, g]) => g.kind === 'symbol').sort(byKey);
+    const words = entries.filter(([, g]) => g.kind !== 'symbol').sort(byKey);
+    const tag = (g) => (withLesson ? ` <span class="small">lesson ${g.lesson}</span>` : '');
+    const dt = (id, g, head) => `<dt><span class="t new" data-term="${id}">${head}</span>${tag(g)}</dt><dd>${R.esc(g.def)}</dd>`;
+    let h = '';
+    if (sym.length) h += `<h4 class="tg">Symbols</h4><dl class="terms">${sym.map(([id, g]) => dt(id, g, `<i class="sym">${R.esc(g.sym)}</i> <span class="symname">${R.esc(g.name)}</span>`)).join('')}</dl>`;
+    if (words.length) h += `<h4 class="tg">Terms, A to Z</h4><dl class="terms">${words.map(([id, g]) => dt(id, g, R.esc(g.label))).join('')}</dl>`;
+    return h;
+  }
+
+  function mathRow(m) {
+    return `<div class="mathrow">${m.title ? `<div class="mtitle">${R.esc(m.title)}</div>` : ''}${R.tex(m.tex, true)}` +
+      (m.note ? `<div class="note">${R.esc(m.note)}</div>` : '') +
+      `<details><summary>plain text</summary><pre>${R.esc(m.text)}</pre></details></div>`;
+  }
+
+  // Author checks, shown in debug mode: ids the lesson uses that the glossary does not define.
+  function lint(lesson) {
+    const used = new Set([...lesson.reading.matchAll(/\{\{(\w+)/g)].map((m) => m[1]));
+    for (const m of lesson.math) for (const t of m.tex.matchAll(/\\T\{(\w+)\}/g)) used.add(t[1]);
+    for (const id of lesson.newTerms) used.add(id);
+    const missing = [...used].filter((id) => !GLOSSARY[id]);
+    return missing.length ? `UNDEFINED TERM IDS: ${missing.join(', ')}` : `all ${used.size} term ids used here are defined`;
+  }
+
   function show(lesson, resetLab) {
     cur = lesson;
     const i = LESSONS.indexOf(lesson);
@@ -19,19 +49,18 @@
     $('next').disabled = i === LESSONS.length - 1;
     $('reading').innerHTML = `<h2 style="color:var(--fg);font-size:19px">${R.esc(lesson.title)}</h2>` + R.markup(lesson.reading, GLOSSARY, lesson.newTerms);
     $('reading').scrollTop = 0;
-    $('math').innerHTML = lesson.math.map((m) => `<div class="mathrow">${R.tex(m.tex, true)}` +
-      (m.note ? `<div class="note">${R.esc(m.note)}</div>` : '') +
-      `<details><summary>plain text</summary><pre>${R.esc(m.text)}</pre></details></div>`).join('');
-    $('newterms').innerHTML = lesson.newTerms.map((id) => {
-      const g = GLOSSARY[id]; if (!g) return '';
-      return `<dt><span class="t new" data-term="${id}">${R.esc(g.label)}</span></dt><dd>${R.esc(g.def)}</dd>`;
-    }).join('');
+    const main = lesson.math.filter((m) => m.group !== 'algebra'), alg = lesson.math.filter((m) => m.group === 'algebra');
+    $('math').innerHTML = main.map(mathRow).join('') +
+      (alg.length ? `<details class="algebra"><summary>Algebra basics (${alg.length})</summary>${alg.map(mathRow).join('')}</details>` : '');
+    $('newterms').innerHTML = termLists(lesson.newTerms.filter((id) => GLOSSARY[id]).map((id) => [id, GLOSSARY[id]]), false);
     if (resetLab) resetToStart();
+    debugReadout();
   }
 
   function resetToStart() {
     const s = cur.start;
     Lab.state.tabs = cur.tabs.slice();
+    Lab.state.sliders = cur.sliders.slice();
     Lab.set({ w: s.w, b: s.b, x: s.x, act: s.act, eta: s.eta, tab: s.tab }, false, true);
   }
 
@@ -44,7 +73,8 @@
       const g = GLOSSARY[el.getAttribute('data-term')];
       if (!g) { pop.hidden = true; return; }
       const where = g.lesson === cur.id ? 'new in this lesson' : g.lesson > 8 ? 'parked for a later lesson' : `from lesson ${g.lesson}`;
-      pop.innerHTML = `<b>${R.esc(g.label)}</b><div>${R.esc(g.def)}</div><div class="src">${where}</div>`;
+      pop.innerHTML = `<b>${R.esc(g.label)}</b><div>${R.esc(g.def)}</div><div class="src">${where}</div>` +
+        `<div class="dbg src">term id: ${R.esc(el.getAttribute('data-term'))}</div>`;
       pop.hidden = false;
       const r = el.getBoundingClientRect();
       let left = Math.min(window.innerWidth - 380, Math.max(8, r.left));
@@ -59,14 +89,39 @@
     const byLesson = {};
     for (const [id, g] of Object.entries(GLOSSARY)) (byLesson[g.lesson] = byLesson[g.lesson] || []).push([id, g]);
     $('glossary-body').innerHTML = Object.keys(byLesson).sort((a, b) => a - b).map((n) =>
-      `<h3>${Number(n) > 8 ? 'Parked for later' : 'Lesson ' + n}</h3><dl class="terms">` +
-      byLesson[n].map(([id, g]) => `<dt>${R.esc(g.label)}</dt><dd>${R.esc(g.def)}</dd>`).join('') + '</dl>').join('');
+      `<h3>${Number(n) > 8 ? 'Parked for later' : 'Lesson ' + n}</h3>` + termLists(byLesson[n], false)).join('');
+  }
+
+  // ---------- debug mode (author view; the page is for students without it) ----------
+  const DEBUG_KEY = 'one-neuron-debug';
+  let debugSaved = true;
+  function debugReadout() {
+    const S = Lab.state;
+    $('dbg').innerHTML = `<b>debug</b> · lesson ${cur.id} · w=${S.w} b=${S.b} x=${S.x} η=${S.eta} act=${S.act} tab=${S.tab} · steps=${S.steps} epochs=${S.epochs}<br>` +
+      `${R.esc(lint(cur))}${debugSaved ? '' : ' · (could not save this setting: localStorage is blocked)'}<br>` +
+      `handles: Figure A-E in the lab, R1.. reading sections, M1.. math rows`;
+  }
+  function setDebug(on, save) {
+    document.body.classList.toggle('debug', on);
+    $('debug-toggle').checked = on;
+    if (save) {
+      try { localStorage.setItem(DEBUG_KEY, on ? '1' : '0'); debugSaved = true; }
+      catch (e) { debugSaved = false; console.warn('one-neuron: could not save the debug setting:', e.message); }
+    }
+    debugReadout();
   }
 
   function init() {
     Lab.init();
     bindCallout();
     glossary();
+    let was = '0';
+    try { was = localStorage.getItem(DEBUG_KEY) || '0'; }
+    catch (e) { debugSaved = false; console.warn('one-neuron: could not read the debug setting:', e.message); }
+    setDebug(was === '1', false);
+    $('debug-toggle').addEventListener('change', (e) => setDebug(e.target.checked, true));
+    Lab.onRender(debugReadout);
+    $('open-glossary-2').addEventListener('click', (e) => { e.preventDefault(); $('glossary').hidden = false; });
     $('prev').addEventListener('click', () => { const i = LESSONS.indexOf(cur); if (i > 0) location.hash = '#/' + LESSONS[i - 1].id; });
     $('next').addEventListener('click', () => { const i = LESSONS.indexOf(cur); if (i < LESSONS.length - 1) location.hash = '#/' + LESSONS[i + 1].id; });
     $('reset-lesson').addEventListener('click', resetToStart);

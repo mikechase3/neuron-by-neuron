@@ -10,9 +10,26 @@
   const click = (el) => el && el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   const S = root.Lab.state;
   try {
+    const vis = (sel) => { const el = q(sel); return !!el && !el.hidden && getComputedStyle(el).display !== 'none'; };
+    check('lesson 1 hides the learning-rate slider', !vis('#sli-eta') && vis('#sli-w') && vis('#sli-b') && vis('#sli-x'), 'eta visible');
+    check('lesson 1 has no stray group heading for it', ![...document.querySelectorAll('.sgroup')].some((h) => !h.hidden && /hyperparameter/.test(h.textContent)), 'heading shown');
+    check('Figures A to E are all titled', ['A', 'B', 'C', 'D', 'E'].every((L) => [...document.querySelectorAll('.figtag')].some((t) => t.textContent === 'Figure ' + L)), [...document.querySelectorAll('.figtag')].map((t) => t.textContent));
+    check('new terms: symbols listed apart, alphabetical (b p w x z)', [...document.querySelectorAll('#newterms dl:first-of-type .sym')].map((e) => e.textContent).join(' ') === 'b p w x z', [...document.querySelectorAll('#newterms dl:first-of-type .sym')].map((e) => e.textContent).join(' '));
+    const words = [...document.querySelectorAll('#newterms dl:nth-of-type(2) dt')].map((e) => e.textContent.trim().toLowerCase());
+    check('new terms: the word list is A to Z', words.length > 5 && words.every((w, i) => !i || words[i - 1].localeCompare(w, 'en') <= 0), words.join(' | '));
+    check('algebra rules sit in a collapsed box', !!q('details.algebra') && !q('details.algebra').open && q('details.algebra').textContent.includes('Negative exponent'), 'missing or open');
+    check('algebra rules are not in the main math list', ![...document.querySelectorAll('#math > .mathrow')].some((r) => /Negative exponent/.test(r.textContent)), 'in main list');
+    check('debug mode is off by default', !document.body.classList.contains('debug') && !vis('#dbg'), 'on');
+    q('#debug-toggle').click();
+    check('debug toggle shows the readout and R/M handles', document.body.classList.contains('debug') && vis('#dbg') && /lesson 1/.test(q('#dbg').textContent), q('#dbg').textContent.slice(0, 80));
+    check('debug lint finds no undefined term ids in lesson 1', /defined/.test(q('#dbg').textContent) && !/UNDEFINED/.test(q('#dbg').textContent), q('#dbg').textContent);
+    q('#debug-toggle').click();
+    check('debug toggle turns it off again', !document.body.classList.contains('debug') && !vis('#dbg'), 'still on');
     check('lesson 1 math has a hoverable P(reject)', !!q('#math [data-term="preject"]'), 'missing');
     check('lab arithmetic has hoverable z', !!q('#arith [data-term="z"]'), 'missing');
     location.hash = '#/2'; root.dispatchEvent(new HashChangeEvent('hashchange'));
+    check('lesson 2 shows the learning-rate slider with its heading', vis('#sli-eta') && [...document.querySelectorAll('.sgroup')].some((h) => !h.hidden && /hyperparameter/.test(h.textContent)), 'hidden');
+    check('lesson 2 new terms include symbols eta and y', ['η', 'y'].every((c) => [...document.querySelectorAll('#newterms .sym')].some((e) => e.textContent === c)), 'missing');
     check('lesson 2 starts at w = 0.1, b = 0, x = 8', S.w === 0.1 && S.b === 0 && S.x === 8, [S.w, S.b, S.x]);
     click(q('[data-train="step"]'));
     check('one step on $8 gives w = 0.348', near(S.w, 0.348), S.w);

@@ -2,6 +2,9 @@
 //   {{id}} or {{id|text}}      a term with a hover definition (ids in glossary.js)
 //   \( ... \)  and  \[ ... \]  inline and display math (KaTeX). \T{id}{tex} makes math hoverable.
 //   [[set:{json}|button text]]  a button that sets the lab (w, b, x, act, eta, tab)
+// Figures in the lab are lettered: A the neuron, B activation function, C controls, D output curve, E tabs.
+// sliders: which sliders this lesson shows (a slider appears in the lesson that teaches it).
+// math rows with group: 'algebra' go in the collapsed "Algebra basics" box.
 // Dollar signs are plain text (no $...$ math), so offers like $8 are safe.
 (function (root) {
   'use strict';
@@ -12,15 +15,17 @@
       title: 'One neuron, one forward pass',
       start: { w: 0.5, b: -2, x: 1, act: 'sigmoid', eta: 0.1, tab: 'table' },
       tabs: ['table'],
-      newTerms: ['ultimatum', 'equilibrium', 'neuron', 'input', 'w', 'b', 'parameters', 'init', 'z', 'logit',
+      sliders: ['w', 'b', 'x'],
+      newTerms: ['ultimatum', 'equilibrium', 'neuron', 'input', 'x', 'w', 'b', 'parameters', 'init', 'z', 'logit',
                  'activation', 'sigmoid', 'e', 'negexp', 'p', 'preject', 'forward', 'fifty', 'linear', 'tanh', 'relu', 'hidden'],
       math: [
         { tex: '\\T{z}{z} = \\T{w}{w}\\cdot \\T{x}{x} + \\T{b}{b}', text: 'z = w*x + b', note: 'weighted sum' },
         { tex: '\\T{sigmoid}{\\sigma}(z) = \\dfrac{1}{1 + \\T{e}{e}^{-z}}', text: 'sigma(z) = 1 / (1 + e^(-z))', note: 'sigmoid, the activation' },
         { tex: '\\T{p}{p} = \\sigma(z) = P(\\text{accept})', text: 'p = sigma(z) = P(accept)', note: 'the output' },
         { tex: '\\T{preject}{P(\\text{reject})} = 1 - p', text: 'P(reject) = 1 - p', note: '' },
-        { tex: '\\T{fifty}{z = 0} \\iff x = -\\dfrac{b}{w}', text: '50/50 point: z = 0, so x = -b / w', note: 'b sets where, w how sharply' },
-        { tex: '\\T{negexp}{a^{-n}} = \\dfrac{1}{a^{n}} \\qquad a^{1/n} = \\sqrt[n]{a}', text: 'a^(-n) = 1 / a^n;  a^(1/n) = nth root of a', note: 'flip vs root' },
+        { tex: '\\T{fifty}{z = 0} \\iff x = -\\dfrac{b}{w}', text: '50/50 point: z = 0, so x = -b / w', note: 'the offer where it is 50/50: b slides it, w sets the steepness there' },
+        { group: 'algebra', title: 'Negative exponent rule', tex: '\\T{negexp}{a^{-n}} = \\dfrac{1}{a^{n}}', text: 'a^(-n) = 1 / a^n', note: 'A negative exponent means "one over". The sigmoid uses it: e^(-z) = 1 / e^z, and e^(-3) = 1 / e^3 ≈ 0.05.' },
+        { group: 'algebra', title: 'Fractional exponent rule (a root)', tex: 'a^{1/n} = \\sqrt[n]{a}', text: 'a^(1/n) = the nth root of a', note: 'A fractional exponent means a root: 16^(1/2) = 4. Easy to mix up with the rule above (this lesson does not use it).' },
       ],
       reading: `
 <h2>The game</h2>
@@ -28,7 +33,7 @@
 <p>The game-theory answer is to accept any offer above $0, because something beats nothing (the {{equilibrium|subgame-perfect equilibrium}}). People don't play that way: they reject lowball offers.</p>
 
 <h2>The smallest network: one neuron</h2>
-<p>The lab (middle) shows it: one {{input}} node, one output node, and one arrow between them. Every arrow is a {{w|weight}}.</p>
+<p><b>Figure A</b> (top of the middle column) shows it: one {{input}} node, one output node, and one arrow between them. Every arrow is a {{w|weight}}.</p>
 <p>The neuron takes the {{z|weighted sum}} \\( \\T{z}{z} = \\T{w}{w}\\cdot \\T{x}{x} + \\T{b}{b} \\), then squashes it with the {{sigmoid}}, its {{activation}}. Out comes \\( \\T{p}{p} \\), the probability that it accepts.</p>
 <p>Only \\(w\\) and \\(b\\) can change. They are the {{parameters}}; before training they start as small random numbers ({{init}}).</p>
 
@@ -44,17 +49,21 @@
 <p><b>The sign of z decides the lean:</b> z &gt; 0 exactly when p &gt; 0.5.</p>
 <p>[[set:{"w":0.5,"b":-2,"x":1}|set w = 0.5, b = −2, offer $1]] [[set:{"x":4}|offer $4]] [[set:{"x":10}|offer $10]]</p>
 
-<h2>What the bias is for</h2>
-<p>The neuron is at 50/50 where z = 0, the {{fifty}}: \\( x = -b/w = 2/0.5 = 4 \\). <b>w sets how sharply</b> it switches; <b>b sets where</b>.</p>
-<p>Try these and watch the curve:</p>
+<h2>What w and b each do</h2>
+<p><b>Figure D</b> plots the neuron's answer for every offer. Where the curve crosses 50% the neuron is undecided: that offer is the {{fifty}}, the dotted vertical line, and it sits where z = 0, at \\( x = -b/w \\). With \\( w = 0.5,\\ b = -2 \\) it is \\( 2/0.5 = 4 \\), so $4.</p>
+<ul>
+<li><b>b slides that line left or right.</b> A more negative b pushes it right (a bigger offer is needed before the neuron leans accept); a less negative b pulls it left.</li>
+<li><b>w sets how steep the curve is</b> where it crosses: the bigger w is, the sharper the switch from reject to accept.</li>
+</ul>
+<p>Try these and watch Figure D:</p>
 <p>[[set:{"w":0.5,"b":0}|no bias: b = 0]] stuck switching at $0. [[set:{"w":0,"b":-2}|no weight: w = 0]] a flat line; the offer has no effect.</p>
 
 <h2>Many right answers</h2>
-<p>To accept $5 or more, any \\( w &gt; 0 \\) with \\( -b/w \\) between 4 and 5 works. There are infinitely many correct pairs, and training finds one of them.</p>
+<p>To accept $5 or more, any \\( w &gt; 0 \\) with \\( -b/w \\) between 4 and 5 (the dotted line between $4 and $5 in Figure D) works. There are infinitely many correct pairs, and training finds one of them.</p>
 <p>[[set:{"w":0.5,"b":-2.25}|w = 0.5, b = −2.25]] [[set:{"w":2,"b":-9}|w = 2, b = −9 (sharper)]] [[set:{"w":0.6,"b":-3}|w = 0.6, b = −3 ($5 is exactly 50/50)]]</p>
 
 <h2>Other activation functions</h2>
-<p>Click a tile in the lab: {{linear}}, sigmoid, {{tanh}}, {{relu}}. Only sigmoid's output is a probability.</p>
+<p>Click a tile in <b>Figure B</b>: {{linear}}, sigmoid, {{tanh}}, {{relu}}. Only sigmoid's output is a probability.</p>
 <p>With no activation, stacked layers collapse into one straight line. The squashing is what makes the curve "curvy", and what makes depth worth having.</p>
 
 <h2>Going deep</h2>
@@ -73,7 +82,8 @@
       title: 'Training, one step by hand',
       start: { w: 0.1, b: 0, x: 8, act: 'sigmoid', eta: 0.1, tab: 'train' },
       tabs: ['table', 'train'],
-      newTerms: ['y', 'label', 'error', 'loss', 'gradient', 'partial', 'eta', 'update', 'descent', 'backprop', 'chain', 'dzdw', 'dzdb', 'step'],
+      sliders: ['w', 'b', 'x', 'eta'],
+      newTerms: ['y', 'label', 'error', 'loss', 'gradient', 'partial', 'eta', 'hyperparameter', 'update', 'descent', 'backprop', 'chain', 'dzdw', 'dzdb', 'step'],
       math: [
         { tex: '\\T{y}{y} = \\begin{cases} 1 & x \\ge 5 \\\\ 0 & \\text{otherwise} \\end{cases}', text: 'y = 1 if x >= 5 else 0', note: 'the target (label rule)' },
         { tex: '\\T{error}{p - y}', text: 'error = p - y', note: 'error signal' },
@@ -81,6 +91,7 @@
         { tex: '\\dfrac{\\partial L}{\\partial b} = \\dfrac{\\partial L}{\\partial z}\\cdot\\T{dzdb}{\\dfrac{\\partial z}{\\partial b}} = (p - y)\\cdot 1', text: 'dL/db = dL/dz * dz/db = (p - y) * 1', note: '' },
         { tex: '\\T{update}{w \\leftarrow w - \\T{eta}{\\eta}\\,\\dfrac{\\partial L}{\\partial w}}', text: 'w <- w - eta * dL/dw', note: 'update rule' },
         { tex: 'b \\leftarrow b - \\eta\\,\\dfrac{\\partial L}{\\partial b}', text: 'b <- b - eta * dL/db', note: '' },
+        { group: 'algebra', title: 'Subtracting a negative', tex: 'a - (-c) = a + c', text: 'a - (-c) = a + c', note: 'Two minuses make a plus. The update w <- w - eta * gradient adds to w when the gradient is negative: 0.1 - 0.1 * (-2.48) = 0.1 + 0.248.' },
         { tex: '\\T{loss}{L} = -\\left[\\,y \\ln p + (1-y)\\ln(1-p)\\,\\right]', text: 'L = -[y ln p + (1 - y) ln(1 - p)]', note: 'cross-entropy loss (lesson 4 explains it)' },
       ],
       reading: `
@@ -92,13 +103,13 @@
 <tr><td>{{y|target y}}</td><td>The answer we want. Not a layer of the network: it is what the output p gets compared to. Here \\( y = 1 \\) (accept) if the offer is $5 or more, else \\( y = 0 \\). It is 0 or 1 because p is a probability and we are sure of the answer.</td></tr>
 <tr><td>{{error|error signal}}</td><td>\\( p - y \\). Negative: p should have been higher. Positive: lower.</td></tr>
 <tr><td>{{gradient}}</td><td>How the error changes when a parameter is nudged. A direction and a size, <b>not the new value</b>.</td></tr>
-<tr><td>{{eta|learning rate η}}</td><td>η is the Greek letter <b>eta</b> ("AY-tuh"). How big a step to take. We use 0.1.</td></tr>
+<tr><td>{{eta|learning rate η}}</td><td>η is the Greek letter <b>eta</b> ("AY-tuh"; it is not an n). How big a step to take. We use 0.1. It is a {{hyperparameter}}: you choose it, and training does not change it. It joins the controls (Figure C) from this lesson on.</td></tr>
 </table>
 <p>The {{update|update rules}}, the whole of training for one neuron:</p>
 \\[ w \\leftarrow w - \\eta\\,(p - y)\\,x \\qquad\\qquad b \\leftarrow b - \\eta\\,(p - y) \\]
 
 <h2>Step 1: offer $8, target y = 1</h2>
-<p>[[set:{"w":0.1,"b":0,"x":8,"eta":0.1,"tab":"train"}|set w = 0.1, b = 0, offer $8]] then press <b>1 step on this x</b> in the Train tab to check each line.</p>
+<p>[[set:{"w":0.1,"b":0,"x":8,"eta":0.1,"tab":"train"}|set w = 0.1, b = 0, offer $8]] then press <b>1 step on this x</b> in the Train tab (Figure E) to check each line.</p>
 <ol class="steps">
 <li><b>Forward:</b> \\( z = 0.1\\cdot 8 + 0 = 0.80 \\), so \\( p = \\sigma(0.80) = 0.690 \\). It leans the right way but isn't sure.</li>
 <li><b>Error:</b> \\( p - y = 0.690 - 1 = -0.310 \\). Negative, so p should go up.</li>
@@ -139,6 +150,7 @@
       title: 'The training loop, as code',
       start: { w: 0.1, b: 0, x: 0, act: 'sigmoid', eta: 0.1, tab: 'code' },
       tabs: ['table', 'train', 'code'],
+      sliders: ['w', 'b', 'x', 'eta'],
       newTerms: ['epoch', 'convergence', 'overshoot', 'margin'],
       math: [
         { tex: '\\begin{aligned}&\\text{for each } \\T{epoch}{\\text{epoch}}:\\\\ &\\quad \\text{for } x = 0, 1, \\dots, 10:\\\\ &\\qquad w \\leftarrow w - \\eta\\,(p-y)\\,x\\\\ &\\qquad b \\leftarrow b - \\eta\\,(p-y)\\end{aligned}', text: 'for each epoch: for x in 0..10: w -= eta*(p-y)*x; b -= eta*(p-y)', note: 'the whole loop' },
@@ -148,7 +160,7 @@
       reading: `
 <h2>From one step to a loop</h2>
 <p>Lesson 2 did one {{step}} at a time. One pass over all 11 offers, $0 to $10, is an {{epoch}}. Training is just epochs, over and over.</p>
-<p>Open the <b>Code</b> tab. That is the whole program in Python. The stepper runs it one line at a time, shows every variable in a table, and moves the same w and b as the sliders, so the curve changes while it runs.</p>
+<p>Open the <b>Code</b> tab (Figure E). That is the whole program in Python. The stepper runs it one line at a time, shows every variable in a table, and moves the same w and b as the sliders, so the curve changes while it runs.</p>
 <p>[[set:{"w":0.1,"b":0,"eta":0.1,"tab":"code"}|start over: w = 0.1, b = 0, η = 0.1]]</p>
 <ul>
 <li><b>Step line:</b> one line of code.</li>

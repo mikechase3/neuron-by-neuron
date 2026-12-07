@@ -1,0 +1,29 @@
+// Checks the lesson and glossary DATA (no browser): every term id a lesson uses is defined, symbols are
+// complete, each lesson names real sliders, and the lesson-1 lists are what the reading promises.
+// Run: node tests/content.test.cjs
+'use strict';
+const { LESSONS } = require('../js/lessons.js');
+const { GLOSSARY } = require('../js/glossary.js');
+let fails = 0;
+const check = (name, ok, got) => { if (!ok) fails++; console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ' (got ' + got + ')'}`); };
+const SLIDER_KEYS = ['w', 'b', 'x', 'eta'];
+
+for (const L of LESSONS) {
+  const used = new Set([...L.reading.matchAll(/\{\{(\w+)/g)].map((m) => m[1]));
+  for (const m of L.math) for (const t of m.tex.matchAll(/\\T\{(\w+)\}/g)) used.add(t[1]);
+  for (const id of L.newTerms) used.add(id);
+  const missing = [...used].filter((id) => !GLOSSARY[id]);
+  check(`lesson ${L.id}: every term id it uses is in the glossary`, missing.length === 0, missing.join(','));
+  check(`lesson ${L.id}: sliders are real`, Array.isArray(L.sliders) && L.sliders.length > 0 && L.sliders.every((k) => SLIDER_KEYS.includes(k)), L.sliders);
+  check(`lesson ${L.id}: every new term is introduced in this lesson`, L.newTerms.every((id) => GLOSSARY[id] && GLOSSARY[id].lesson === L.id), L.newTerms.filter((id) => !GLOSSARY[id] || GLOSSARY[id].lesson !== L.id).join(','));
+  check(`lesson ${L.id}: algebra rows have a title and a note`, L.math.filter((m) => m.group === 'algebra').every((m) => m.title && m.note), 'incomplete');
+}
+const syms = Object.entries(GLOSSARY).filter(([, g]) => g.kind === 'symbol');
+check('every symbol has sym and name', syms.every(([, g]) => g.sym && g.name), syms.filter(([, g]) => !g.sym || !g.name).map(([id]) => id).join(','));
+const l1 = LESSONS[0];
+check('lesson 1 does not show the learning-rate slider', !l1.sliders.includes('eta'), l1.sliders);
+check('lesson 2 introduces the learning-rate slider', LESSONS[1].sliders.includes('eta'), LESSONS[1].sliders);
+check('lesson 1 symbols are x, w, b, z, p', ['x', 'w', 'b', 'z', 'p'].every((id) => l1.newTerms.includes(id) && GLOSSARY[id].kind === 'symbol'), 'missing');
+check('lesson 1 never mentions eta, gradient or backpropagation as a new term', !l1.newTerms.some((id) => ['eta', 'gradient', 'backprop', 'chain'].includes(id)), 'present');
+console.log(fails ? `\n${fails} FAILED` : '\nall passed');
+process.exit(fails ? 1 : 0);

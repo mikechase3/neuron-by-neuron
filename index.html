@@ -24,6 +24,7 @@
   <button id="next" type="button">Next &rarr;</button>
   <span class="spacer"></span>
   <button id="reset-lesson" type="button" title="Put the lab back where this lesson starts">Reset to lesson start</button>
+  <label class="dbgtoggle" title="Show author handles (R1, M2 ...), the live numbers and term ids. Not for students."><input type="checkbox" id="debug-toggle"> debug</label>
   <button id="open-glossary" type="button">Glossary</button>
   <span class="badge" title="Laid out for a 1920x1080 screen">widescreen only</span>
 </header>
@@ -32,22 +33,32 @@
   <section class="col reading" id="reading" aria-label="Reading"></section>
 
   <section class="col lab" aria-label="Lab">
-    <div class="panel"><svg id="diagram" viewBox="0 0 760 156" style="max-height:140px" width="100%" role="img" aria-label="The neuron with its current numbers"></svg></div>
+    <div id="dbg" class="dbg panel mono small" aria-label="Debug readout"></div>
 
-    <div class="panel tiles" id="tiles" role="radiogroup" aria-label="Activation function"></div>
+    <div class="panel" id="fig-a">
+      <div class="ph"><span><span class="figtag">Figure A</span> The neuron</span></div>
+      <svg id="diagram" viewBox="0 0 760 156" style="max-height:140px" width="100%" role="img" aria-label="The neuron with its current numbers"></svg>
+    </div>
+
+    <div class="panel" id="fig-b">
+      <div class="ph"><span><span class="figtag">Figure B</span> Activation function <span class="hint">(click one)</span></span></div>
+      <div class="tiles" id="tiles" role="radiogroup" aria-label="Activation function"></div>
+    </div>
 
     <div class="row2">
-      <div class="panel params">
-        <div class="ph">Parameters <select id="act" aria-label="activation function"></select></div>
+      <div class="panel params" id="fig-c">
+        <div class="ph"><span><span class="figtag">Figure C</span> Controls</span> <select id="act" aria-label="activation function"></select></div>
         <div id="sliders"></div>
         <div id="arith" class="arith"></div>
       </div>
-      <div class="panel curve">
+      <div class="panel curve" id="fig-d">
+        <div class="ph"><span><span class="figtag">Figure D</span> Output for every offer</span></div>
         <svg id="curve" viewBox="0 0 340 256" width="100%" role="img" aria-label="Output against offer"></svg>
+        <div id="curve-key" class="key"></div>
       </div>
     </div>
 
-    <div class="panel tabs">
+    <div class="panel tabs" id="fig-e">
       <div class="tabbar" id="tabbar" role="tablist"></div>
       <div id="tab-table" class="tab"></div>
       <div id="tab-train" class="tab"></div>
@@ -57,8 +68,8 @@
 
   <section class="col math" aria-label="Math and terms">
     <div class="panel"><div class="ph">This lesson's math</div><div id="math"></div></div>
-    <div class="panel"><div class="ph">New terms in this lesson</div><dl id="newterms" class="terms"></dl>
-      <p class="small">Terms from earlier lessons are dotted-underlined: hover them. Everything is in the Glossary.</p></div>
+    <div class="panel"><div class="ph">New in this lesson</div><div id="newterms"></div>
+      <p class="small">Older terms are dotted-underlined: hover them. Everything so far is in the <a href="#" id="open-glossary-2">Glossary</a>.</p></div>
   </section>
 </main>
 
