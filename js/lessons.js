@@ -438,6 +438,43 @@
 <p class="callout"><b>In one sentence:</b> {{repeat_last_n}} decides which recent {{token|tokens}} (including prompt instructions and JSON punctuation) get penalised, which controls whether {{level}} and {{sensitivity}} move in lessons 11 and 12.</p>
 `,
     },
+
+    {
+      id: 11,
+      mode: 'sampling',
+      widget: 'bars',
+      title: 'repeat_penalty',
+      start: { w: 0.5, b: -2, x: 1, T: 1, repeatPenalty: 1.5, shift: 4, useCounts: true, countsMode: 'equal' },
+      sliders: ['x', 'repeatPenalty'],
+      switches: ['shift'],
+      newTerms: ['repeat_penalty', 'score_shift'],
+      math: [
+        { title: 'repeat_penalty rule (for tokens in window)', tex: 'z\'_i = \\begin{cases} z_i / \\T{repeat_penalty}{\\theta} & z_i > 0 \\\\ z_i \\cdot \\T{repeat_penalty}{\\theta} & z_i \\le 0 \\end{cases}', text: 'if z_i > 0: z_i / theta; else: z_i * theta', note: 'Only tokens inside repeat_last_n change. Positive scores shrink toward 0; negative scores grow more negative.' },
+        { title: 'Positive-score gap after dividing', tex: '\\dfrac{\\T{z}{z_1} - \\T{z}{z_2}}{\\T{repeat_penalty}{\\theta}}', text: '(z_1 - z_2) / theta', note: 'On two positive scores, dividing by theta acts like temperature on seen words alone.' },
+      ],
+      reading: `
+<h2>Two rules depending on sign</h2>
+<p>Think of putting a tax on words you already used so fresh words get a turn. {{repeat_penalty|repeat_penalty (&theta;)}} looks at tokens inside {{repeat_last_n}}: if a score is above 0, divide by \\(\\T{repeat_penalty}{\\theta}\\); otherwise multiply by \\(\\T{repeat_penalty}{\\theta}\\) (\\(\\theta = 1\\) is off).</p>
+<p>In real language models, leading candidate scores are usually positive. For lessons 11 and 12 we openly add a {{score_shift|+4 shift}} to every score (by lesson 4, adding +4 changes no probability until a penalty divides). Here <b>accept</b> and <b>reject</b> each appeared once in the window; <b>maybe</b> and <b>well</b> never did. T = 1, no filters:</p>
+<table class="work">
+<tr><th>offer, setting</th><th class="n">accept</th><th class="n">reject</th><th class="n">maybe</th><th class="n">well</th><th class="n">unreadable</th><th class="n">reject readable</th></tr>
+<tr><td>$1, none</td><td class="n">12.9%</td><td class="n">57.9%</td><td class="n">21.3%</td><td class="n">7.8%</td><td class="n">29.1%</td><td class="n">81.8%</td></tr>
+<tr><td>$5, none</td><td class="n">52.3%</td><td class="n">31.7%</td><td class="n">11.7%</td><td class="n">4.3%</td><td class="n">16.0%</td><td class="n">37.8%</td></tr>
+<tr><td>$1, repeat 1.5</td><td class="n">11.2%</td><td class="n">30.5%</td><td class="n">42.6%</td><td class="n">15.7%</td><td class="n">58.3%</td><td class="n">73.1%</td></tr>
+<tr><td>$5, repeat 1.5</td><td class="n">32.4%</td><td class="n">23.2%</td><td class="n">32.4%</td><td class="n">11.9%</td><td class="n">44.3%</td><td class="n">41.7%</td></tr>
+</table>
+<p>Two things happen: unseen words ("maybe", "well") surge, so more replies are unreadable; and dividing positive answer scores by &theta; shrinks the gap between them, cutting {{sensitivity}} from <b>44.0</b> points to <b>31.4</b> points.</p>
+<p class="callout"><b>Watch out:</b> The direction depends on the signs of the scores! Flip the {{score_shift|shift switch}} to <b>no shift</b>: at $1 accept scores −1.5 (negative), so repeat 1.5 multiplies it to −2.25 while reject stays 0, which <b>raises</b> sensitivity from 44.0 to <b>48.7</b> points.</p>
+
+<h2>Try these</h2>
+<ol class="steps">
+<li>Click [[set:{"x":1,"repeatPenalty":1.5,"shift":4}|$1, repeat 1.5, +4 shift]] then [[set:{"x":5,"repeatPenalty":1.5,"shift":4}|$5, repeat 1.5, +4 shift]]. <b>Why does sensitivity drop from 44.0 to 31.4?</b> With +4 shift, both accept and reject are positive and get divided by 1.5, flattening them like a mini-temperature.</li>
+<li>Click [[set:{"x":1,"repeatPenalty":1.5,"shift":0}|no shift at $1 (repeat 1.5)]]. <b>Why did sensitivity jump to 48.7 instead?</b> Because negative −1.5 was multiplied by 1.5 to −2.25 while 0 stayed 0, widening the gap at $1.</li>
+</ol>
+<p class="small">Source: Keskar et al., 2019 (repetition penalty; the multiply rule for scores at or below 0 is llama.cpp's, not the paper's).</p>
+<p class="callout"><b>In one sentence:</b> {{repeat_penalty|repeat_penalty}} pushes {{level}} toward unseen (often unreadable) words and alters {{sensitivity}} by shrinking positive score gaps or stretching negative ones.</p>
+`,
+    },
   ];
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { LESSONS };
