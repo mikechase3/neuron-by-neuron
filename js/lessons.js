@@ -340,6 +340,45 @@
 <p class="callout"><b>In one sentence:</b> Higher {{topp|top-p}} keeps MORE of {{tail}}; tightening top-p below the favourite's own share cuts the minority answer too, shifting {{level}} and {{sensitivity}}.</p>
 `,
     },
+
+    {
+      id: 8,
+      mode: 'sampling',
+      widget: 'bars',
+      title: 'min-p, next to top-p',
+      start: { w: 0.5, b: -2, x: 8, T: 1, topP: 1, minP: 0.1 },
+      sliders: ['x', 'topP', 'minP'],
+      newTerms: ['minp'],
+      math: [
+        { title: 'min-p cutoff rule', tex: '\\T{p}{p_i} \\ge \\T{minp}{m} \\cdot p_{\\max}', text: 'keep word i if p_i >= m * max_j(p_j)', note: 'Higher m raises the bar and cuts more words. Opposite direction to top-p.' },
+      ],
+      reading: `
+<h2>A share of the leader</h2>
+<p>Imagine an audition where anyone scoring less than 10% of the winner's score is sent home. {{minp|min-p}} sets a minimum bar relative to the top word: drop every word whose probability is below \\(\\T{minp}{m} \\cdot p_{\\max}\\). Watch the direction carefully:</p>
+<ul>
+<li><b>Higher {{topp|top-p}} keeps MORE of {{tail}}.</b></li>
+<li><b>Higher {{minp|min-p}} removes MORE of {{tail}}.</b></li>
+</ul>
+<p>At $8 with \\(\\T{temperature}{T} = 1\\), here are all three filters side by side:</p>
+<table class="work">
+<tr><th>filter</th><th class="n">accept</th><th class="n">reject</th><th class="n">maybe</th><th class="n">well</th></tr>
+<tr><td>none</td><td class="n">83.1%</td><td class="n">11.2%</td><td class="n">4.1%</td><td class="n">1.5%</td></tr>
+<tr><td>top-k 2</td><td class="n">88.1%</td><td class="n">11.9%</td><td class="n">cut</td><td class="n">cut</td></tr>
+<tr><td>top-p 0.95</td><td class="n">84.4%</td><td class="n">11.4%</td><td class="n">4.2%</td><td class="n">cut</td></tr>
+<tr><td>top-p 0.8</td><td class="n">100.0%</td><td class="n">cut</td><td class="n">cut</td><td class="n">cut</td></tr>
+<tr><td>min-p 0.1</td><td class="n">88.1%</td><td class="n">11.9%</td><td class="n">cut</td><td class="n">cut</td></tr>
+<tr><td>min-p 0.2</td><td class="n">100.0%</td><td class="n">cut</td><td class="n">cut</td><td class="n">cut</td></tr>
+</table>
+
+<h2>Try these</h2>
+<ol class="steps">
+<li>Click [[set:{"x":8,"topP":1,"minP":0.1}|min-p = 0.1]] then [[set:{"x":8,"topP":1,"minP":0.2}|min-p = 0.2]]. <b>Why is reject kept at 0.1 and cut at 0.2?</b> The top word is 83.1%. At 0.1, the bar is 8.31%, so reject (11.2%) clears it. At 0.2, the bar rises to 16.62%, cutting reject and leaving accept at 100%.</li>
+<li>Click [[set:{"x":1,"topP":1,"minP":0.3}|$1 with min-p = 0.3]]. <b>Can a tail filter change sensitivity in this toy?</b> Yes: at $1 accept (12.9%) is under 30% of reject (57.9%), so min-p 0.3 cuts accept at $1 (100% reject) while keeping both at $5 (37.8% reject), raising sensitivity from 44.0 to 62.2 points.</li>
+</ol>
+<p class="small">Source: Nguyen et al., 2025 (min-p sampling).</p>
+<p class="callout"><b>In one sentence:</b> {{topp|top-p}} and {{minp|min-p}} move in opposite directions as they rise, and whenever a tail filter cuts the minority answer at one offer more than another it changes both {{level}} and {{sensitivity}}.</p>
+`,
+    },
   ];
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { LESSONS };

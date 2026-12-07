@@ -64,6 +64,7 @@
     tail: { label: 'the tail', lesson: 6, def: 'All the low-probability words trailing behind the top choices: here, unreadable words like "maybe" and "well".' },
     topk: { aka: 'top_k, top-k', kind: 'symbol', sym: 'k', name: 'top-k cutoff', label: 'top-k (k)', lesson: 6, def: 'Keep only the k highest-scoring words (0 = off), cross out the rest, and rescale the kept probabilities to sum to 100%. Fan et al., 2018.' },
     topp: { aka: 'top_p, top-p, nucleus sampling', kind: 'symbol', sym: 'top-p', name: 'nucleus cutoff', label: 'top-p', lesson: 7, def: 'Sort words from most likely to least and keep the smallest set whose probabilities add up to at least p (1 = off). Higher top-p keeps more of the tail. Holtzman et al., 2020.' },
+    minp: { aka: 'min_p, min-p', kind: 'symbol', sym: 'm', name: 'min-p cutoff', label: 'min-p (m)', lesson: 8, def: 'Drop every word whose probability is below m times the top word\'s probability (0 = off). Higher min-p removes more of the tail (opposite direction to top-p). Nguyen et al., 2025.' },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = { GLOSSARY };
   else root.GLOSSARY = GLOSSARY;
