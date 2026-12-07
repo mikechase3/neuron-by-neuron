@@ -74,6 +74,8 @@
     frequency_penalty: { aka: 'alpha_f, frequency', kind: 'symbol', sym: 'α_f', name: 'frequency_penalty', label: 'frequency_penalty (α_f)', lesson: 12, def: 'Subtract α_f times the number of times a token appeared in the repeat_last_n window (0 = off). Applied after repeat_penalty.' },
     rejection_rate: { aka: 'reject among readable', label: 'rejection rate', lesson: 13, def: 'Reject replies divided by readable replies (reject + accept). Unreadable replies are left out of the denominator.' },
     missing_range: { aka: 'unreadable bounds, true range', label: 'true-rate bounds', lesson: 13, def: 'The widest range the true rejection share could take if every unreadable reply had been readable: from (reject / total) to ((reject + unreadable) / total).' },
+    plumbing_check: { aka: 'sanity check, arrival test', label: 'plumbing check', lesson: 14, def: 'Testing one setting at a time (off vs very strong) to prove the program applied it rather than silently ignoring it.' },
+    seed: { aka: 'random seed', label: 'fixed seed', lesson: 14, def: 'A fixed starting number for the random die so differences between runs come from the setting, not random luck.' },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = { GLOSSARY };
   else root.GLOSSARY = GLOSSARY;

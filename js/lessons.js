@@ -537,6 +537,38 @@
 <p class="callout"><b>In one sentence:</b> Dropping {{unreadable|unreadable replies}} widens the {{missing_range}} and can shift both observed {{level}} and measured {{sensitivity}} even when the model's real preferences did not move.</p>
 `,
     },
+
+    {
+      id: 14,
+      mode: 'sampling',
+      widget: 'verify',
+      title: 'Did the setting arrive?',
+      start: { x: 8, T: 0, runner: 'ignore', testTarget: 'topP' },
+      sliders: ['x', 'T'],
+      switches: ['runner', 'testTarget'],
+      newTerms: ['plumbing_check', 'seed'],
+      math: [
+        { title: 'Why tail filters are invisible at T = 0', tex: '\\T{temperature}{T} = 0 \\implies p_{\\text{top}} = 1 \\ge \\text{any } \\T{topp}{\\text{top-}p}', text: 'at T = 0, top word already has 100%, so top-k, top-p and min-p keep it', note: 'Test tail filters with T > 0, a fixed seed, and many prompts.' },
+      ],
+      reading: `
+<h2>Check the plumbing before trusting the result</h2>
+<p>A runner or wrapper can accept a setting name without error and silently ignore it. Before claiming a setting had no effect on {{level}} or {{sensitivity}}, run a {{plumbing_check}}:</p>
+<ul>
+<li><b>One knob at a time:</b> same instructions, setting off vs very strong.</li>
+<li><b>Penalties can run at T = 0:</b> use a task that forces repeated words and crank <code>repeat_penalty</code> high enough to flip the top word.</li>
+<li><b>Tail filters need T &gt; 0:</b> {{topk|top-k}}, {{topp|top-p}}, and {{minp|min-p}} do nothing when \\(\\T{temperature}{T} = 0\\) because greedy choice already picks 100% of the top word. Test tail filters with \\(T > 0\\), a {{seed}}, and many different prompts.</li>
+</ul>
+<p>Identical replies every time are a warning sign: a run cannot tell you a setting does nothing until you know it arrived.</p>
+
+<h2>Try these</h2>
+<ol class="steps">
+<li>Start at [[set:{"T":0,"runner":"honour","testTarget":"topP"}|T = 0, applies setting, top-p = 0.5]]. <b>Why is every row still "identical" even when the program applies top-p?</b> At T = 0 greedy choice already puts 100% on one word, so top-p cuts nothing.</li>
+<li>Raise to [[set:{"T":1,"runner":"honour","testTarget":"topP"}|T = 1, applies setting, top-p = 0.5]], then switch to [[set:{"T":1,"runner":"ignore","testTarget":"topP"}|silently ignores]]. <b>How do you tell an ignored knob from T = 0?</b> With T &gt; 0, a working top-p changes the outputs across offers; an ignored one leaves every row identical.</li>
+<li>Switch to [[set:{"T":0,"runner":"honour","testTarget":"repeatPenalty"}|T = 0, repeat_penalty = 3.0]]. <b>Why can repeat_penalty still change a T = 0 run?</b> Because it edits scores before the top word is chosen.</li>
+</ol>
+<p class="callout"><b>In one sentence:</b> Run a {{plumbing_check}} (penalties at T = 0 on repeats; tail filters at T &gt; 0 with a {{seed}}) before blaming {{level}} or {{sensitivity}} on the model.</p>
+`,
+    },
   ];
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { LESSONS };
