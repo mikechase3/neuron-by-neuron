@@ -39,19 +39,20 @@ code, pre, .mono { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace
 
 /* reading */
 .reading { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 16px 16px; font-size: 15px; }
-.reading h2 { font-size: 16px; margin: 18px 0 6px; color: var(--acc); }
+.reading h2 { font-size: 16px; margin: 22px 0 6px; color: var(--acc); }
 .reading p { margin: 6px 0; }
 .reading pre { background: var(--soft); padding: 8px; border-radius: 6px; font-size: 13px; overflow-x: auto; }
-.reading table.work { border-collapse: collapse; width: 100%; margin: 10px 0 20px; font-size: 14px; border: 2px solid var(--mut); }
+.reading table.work { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; border: 2px solid var(--mut); }
 .reading table.work th { white-space: nowrap; }
 .reading table.work tr:first-child th { background: var(--soft); border-bottom: 2px solid var(--mut); }
-/* a line with a built-up fraction needs room above and below, or it runs into its neighbours */
+/* Vertical scale: a line is 1.45 x 15px; 6px between paragraphs and list items; 12px above and below any other block; 22px above a heading. */
+.reading ul, .reading ol, .reading pre, .reading .katex-display, .reading .callout { margin: 12px 0; }
 .reading .katex { line-height: 1.2; }  /* inline math must not make its own line taller than the others */
 .reading table.work td, .reading table.work th { border-bottom: 1px solid var(--line); padding: 3px 6px; vertical-align: top; text-align: left; }
 .reading table.work th.n, .reading table.work td.n { text-align: right; }
 .reading ol.steps li { margin: 4px 0; }
 .callout { background: var(--hl); border-left: 4px solid var(--acc2); padding: 6px 10px; border-radius: 4px; }
-button.try { font-size: 13px; padding: 1px 8px; margin: 2px 2px; border-color: var(--acc); color: var(--acc); }
+button.try { font-size: 13px; line-height: 1.2; padding: 1px 8px; margin: 0 2px; border-color: var(--acc); color: var(--acc); }
 
 /* hover terms */
 .t { border-bottom: 1px dotted var(--acc); cursor: help; }

@@ -45,7 +45,8 @@
 <tr><td>$4</td><td class="n">0</td><td class="n">1</td><td class="n">0.50</td><td>coin flip</td></tr>
 <tr><td>$10</td><td class="n">3</td><td class="n">0.05</td><td class="n">0.95</td><td>mostly <b>accept</b></td></tr>
 </table>
-<p>For $10, \\( e^{-3} = \\dfrac{1}{e^{3}} = \\dfrac{1}{20.1} \\approx 0.05 \\), using the {{negexp|negative-exponent rule}}, so \\( p = \\dfrac{1}{1.05} \\approx 0.95 \\).</p>
+<p>For $10, using the {{negexp|negative-exponent rule}}:</p>
+<p>\\[ e^{-3} = \\dfrac{1}{e^{3}} = \\dfrac{1}{20.1} \\approx 0.05, \\qquad p = \\dfrac{1}{1.05} \\approx 0.95 \\]</p>
 <p><b>The sign of z decides the lean:</b> z &gt; 0 exactly when p &gt; 0.5.</p>
 <p>[[set:{"w":0.5,"b":-2,"x":1}|set w = 0.5, b = −2, offer $1]] [[set:{"x":4}|offer $4]] [[set:{"x":10}|offer $10]]</p>
 
@@ -117,7 +118,7 @@
 <ol class="steps">
 <li><b>Forward:</b> \\( z = 0.1\\cdot 8 + 0 = 0.80 \\), so \\( p = \\sigma(0.80) = 0.690 \\). It leans toward the target (accept) but isn't sure.</li>
 <li><b>Error:</b> \\( p - y = 0.690 - 1 = -0.310 \\). Negative, so p should go up.</li>
-<li><b>Gradients:</b> \\( \\dfrac{\\partial L}{\\partial w} = (p-y)\\,x = -0.310 \\times 8 = −2.48 \\) and \\( \\dfrac{\\partial L}{\\partial b} = p - y = -0.310 \\).</li>
+<li><b>Gradients:</b> \\( \\partial L / \\partial w = (p-y)\\,x = -0.310 \\times 8 = −2.48 \\) and \\( \\partial L / \\partial b = p - y = -0.310 \\).</li>
 <li><b>Update:</b> \\( w \\leftarrow 0.1 - 0.1 \\times (-2.48) = \\) <b>0.348</b> and \\( b \\leftarrow 0 - 0.1 \\times (-0.310) = \\) <b>0.031</b>.</li>
 <li><b>Check:</b> \\( p(\\$8) \\) went from 0.69 to 0.94.</li>
 </ol>
