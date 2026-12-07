@@ -55,9 +55,11 @@
 <li><b>b slides that line left or right.</b> A more negative b pushes it right (a bigger offer is needed before the neuron leans accept); a less negative b pulls it left.</li>
 <li><b>w sets how steep the curve is</b> where it crosses: the bigger w is, the sharper the switch from reject to accept.</li>
 </ul>
-<p>Try these two and watch Figure D.</p>
-<p>First, observe what happens with [[set:{"w":0.5,"b":0}|no bias: b = 0]]. The 50/50 point is \\( -b/w = 0 \\), so the curve crosses 50% at $0 and every offer above $0 is already past it. The neuron is stuck switching at $0: it accepts any offer, even $1 (\\( z = 0.5 \\cdot 1 = 0.5 \\), so \\( p = 0.62 \\)). Only b can move the switch point away from $0.</p>
-<p>Second, observe what happens with [[set:{"w":0,"b":-2}|no weight: w = 0]]. Now \\( z = 0 \\cdot x + b = b \\) for every offer, so the offer never reaches the answer, and the curve is a flat line at \\( \\sigma(-2) = 0.12 \\). The neuron ignores the offer entirely. There is no 50/50 point to find, because \\( -b/w \\) would divide by zero.</p>
+<p>Try these two and watch Figure D:</p>
+<ol class="steps">
+<li>Click [[set:{"w":0.5,"b":0}|no bias: b = 0]]. <b>Why does the neuron switch to accept at $0?</b> With b = 0, \\( z = w \\cdot x \\), so z is 0 only when the offer is $0. That makes the decision boundary \\( -b/w = 0 \\), which is $0. Every offer above $0 then gives \\( z > 0 \\), so p is above 0.5 and the neuron accepts it, even $1 (\\( z = 0.5 \\cdot 1 = 0.5 \\), so \\( p = 0.62 \\)). Only b can slide the decision boundary away from $0.</li>
+<li>Click [[set:{"w":0,"b":-2}|no weight: w = 0]]. <b>Why is the curve flat?</b> With w = 0, \\( z = 0 \\cdot x + b = b \\), so z no longer depends on the offer. Then \\( p = \\sigma(-2) = 0.12 \\) for every offer: a 12% chance of accepting, whatever is offered. The neuron ignores the offer. There is also no decision boundary (Figure D's legend says "none"), because \\( -b/w \\) would divide by zero.</li>
+</ol>
 
 <h2>Many settings, the same decisions</h2>
 <p>Suppose we want a responder that accepts a fair split: $5 or more, and rejects less. That is a fairness rule we chose (lesson 2 uses it as its labels), not the game-theory answer from the first section, which is to accept everything.</p>

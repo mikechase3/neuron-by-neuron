@@ -72,7 +72,7 @@
         <span class="tn" data-term="${k === 'sigmoid' ? 'sigmoid' : k}">${A.name}</span>
         <svg viewBox="0 0 150 40" preserveAspectRatio="none"><line x1="75" y1="2" x2="75" y2="38" stroke="var(--line)"/>
           <line x1="4" y1="${th}" x2="146" y2="${th}" stroke="var(--line)" stroke-dasharray="3 3"/>
-          <path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2"/></svg>
+          <path d="${d}" fill="none" stroke="var(--out)" stroke-width="2"/></svg>
         <span class="tf">${fx[k]} · accept if ≥ ${A.threshold}</span></button>`;
     }).join('');
     $('act').innerHTML = Object.entries(N.ACTIVATIONS).map(([k, A]) => `<option value="${k}"${k === state.act ? ' selected' : ''}>${A.name}</option>`).join('');
@@ -161,8 +161,8 @@
       <line x1="${L}" y1="${B}" x2="${Rr}" y2="${B}" stroke="var(--line)"/><line x1="${L}" y1="${T}" x2="${L}" y2="${B}" stroke="var(--line)"/>
       <line x1="${L}" y1="${Y(A.threshold)}" x2="${Rr}" y2="${Y(A.threshold)}" stroke="var(--mut)" stroke-dasharray="4 4"/>
       ${ffLine}${ticks}${yt}
-      <path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>
-      ${N.OFFERS.map((o) => `<circle class="pt" cx="${X(o)}" cy="${Math.max(T, Math.min(B, Y(out(o).a)))}" r="3" fill="var(--acc)" stroke="var(--panel)" stroke-width="1"/>`).join('')}
+      <path d="${d}" fill="none" stroke="var(--out)" stroke-width="2.5"/>
+      ${N.OFFERS.map((o) => `<circle class="pt" cx="${X(o)}" cy="${Math.max(T, Math.min(B, Y(out(o).a)))}" r="3" fill="var(--out)" stroke="var(--panel)" stroke-width="1"/>`).join('')}
       <circle cx="${X(state.x)}" cy="${Math.max(T, Math.min(B, Y(cur)))}" r="5.5" fill="var(--acc2)"/>
       <text x="${(L + Rr) / 2}" y="${B + 36}" font-size="12" text-anchor="middle" data-term="x">Offer to the responder ($ of a $10 pot)</text>
       <text x="12" y="${(T + B) / 2}" font-size="12" text-anchor="middle" transform="rotate(-90 12 ${(T + B) / 2})" data-term="${A.probability ? 'p' : 'activation'}">${ylab}</text>`;

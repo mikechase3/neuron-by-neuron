@@ -32,6 +32,8 @@
     gs.value = ''; gs.dispatchEvent(new Event('input', { bubbles: true }));
     check('glossary search: clearing it lists everything again', q('#glossary-body').querySelectorAll('dt').length > 40, q('#glossary-body').querySelectorAll('dt').length);
     q('#close-glossary').click();
+    check('the output curve has its own colour (not the interface blue)', /--out/.test(q('#curve path[stroke-width="2.5"]').getAttribute('stroke')) && getComputedStyle(document.documentElement).getPropertyValue('--out').trim() !== getComputedStyle(document.documentElement).getPropertyValue('--acc').trim(), q('#curve path[stroke-width="2.5"]').getAttribute('stroke'));
+    check('R4 try-these is a numbered list of two', document.querySelectorAll('#reading ol.steps').length >= 1 && [...document.querySelectorAll('#reading ol.steps')].some((o) => o.children.length === 2 && /no bias/.test(o.textContent) && /no weight/.test(o.textContent)), 'missing');
     check('algebra rules sit in a collapsed box', !!q('details.algebra') && !q('details.algebra').open && q('details.algebra').textContent.includes('Negative exponent'), 'missing or open');
     check('algebra rules are not in the main math list', ![...document.querySelectorAll('#math > .mathrow')].some((r) => /Negative exponent/.test(r.textContent)), 'in main list');
     check('debug mode is off by default', !document.body.classList.contains('debug') && !vis('#dbg'), 'on');
