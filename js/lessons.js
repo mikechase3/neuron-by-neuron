@@ -308,6 +308,38 @@
 <p class="callout"><b>In one sentence:</b> {{topk|top-k}} cuts {{tail}} beyond the top k words, which lowers unreadable replies for k &ge; 2 while leaving {{level}} (among readable replies) and {{sensitivity}} unchanged unless k = 1.</p>
 `,
     },
+
+    {
+      id: 7,
+      mode: 'sampling',
+      widget: 'bars',
+      title: 'top-p',
+      start: { w: 0.5, b: -2, x: 8, T: 1, topP: 0.95 },
+      sliders: ['x', 'topP'],
+      newTerms: ['topp'],
+      math: [
+        { title: 'Nucleus (top-p) rule', tex: '\\sum_{i = 1}^{m} \\T{p}{p_{(i)}} \\ge \\T{topp}{\\text{top-}p}', text: 'smallest m such that p_(1) + ... + p_(m) >= top-p', note: 'Sort words highest to lowest, keep adding until the total reaches top-p, cut the rest.' },
+      ],
+      reading: `
+<h2>Fill a bucket up to p</h2>
+<p>{{topk|top-k}} always keeps a fixed number of words. {{topp|top-p}} (also called nucleus sampling) adapts: sort the words from most likely to least, and add them to your bucket until the total probability reaches \\(\\T{topp}{\\text{top-}p}\\). Everything not in the bucket is crossed out. <b>Higher top-p keeps MORE of {{tail}}.</b></p>
+<p>At $8 with \\(\\T{temperature}{T} = 1\\) (raw shares: 83.1%, 11.2%, 4.1%, 1.5%):</p>
+<table class="work">
+<tr><th>filter</th><th class="n">accept</th><th class="n">reject</th><th class="n">maybe</th><th class="n">well</th></tr>
+<tr><td>none</td><td class="n">83.1%</td><td class="n">11.2%</td><td class="n">4.1%</td><td class="n">1.5%</td></tr>
+<tr><td>top-p 0.95</td><td class="n">84.4%</td><td class="n">11.4%</td><td class="n">4.2%</td><td class="n">cut</td></tr>
+<tr><td>top-p 0.8</td><td class="n">100.0%</td><td class="n">cut</td><td class="n">cut</td><td class="n">cut</td></tr>
+</table>
+
+<h2>Try these</h2>
+<ol class="steps">
+<li>Click [[set:{"x":8,"topP":0.95}|top-p = 0.95]]. <b>Why does "maybe" survive while "well" is cut?</b> Accept + reject = 94.3% (under 95%), so the bucket needs "maybe" (total 98.5%) and stops before "well".</li>
+<li>Click [[set:{"x":8,"topP":0.8}|top-p = 0.8]]. <b>Why does reject vanish here?</b> Accept alone is 83.1%, which already clears 80%, so the bucket closes after one word and accept becomes 100%.</li>
+</ol>
+<p class="small">Source: Holtzman et al., 2020 (nucleus / top-p sampling).</p>
+<p class="callout"><b>In one sentence:</b> Higher {{topp|top-p}} keeps MORE of {{tail}}; tightening top-p below the favourite's own share cuts the minority answer too, shifting {{level}} and {{sensitivity}}.</p>
+`,
+    },
   ];
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { LESSONS };
