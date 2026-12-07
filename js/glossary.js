@@ -66,6 +66,8 @@
     topp: { aka: 'top_p, top-p, nucleus sampling', kind: 'symbol', sym: 'top-p', name: 'nucleus cutoff', label: 'top-p', lesson: 7, def: 'Sort words from most likely to least and keep the smallest set whose probabilities add up to at least p (1 = off). Higher top-p keeps more of the tail. Holtzman et al., 2020.' },
     minp: { aka: 'min_p, min-p', kind: 'symbol', sym: 'm', name: 'min-p cutoff', label: 'min-p (m)', lesson: 8, def: 'Drop every word whose probability is below m times the top word\'s probability (0 = off). Higher min-p removes more of the tail (opposite direction to top-p). Nguyen et al., 2025.' },
     step_order: { aka: 'sampler chain, pipeline order, llama.cpp', label: 'step order', lesson: 9, def: 'The order in which sampling filters and temperature run. llama.cpp runs penalties, top-k, top-p, min-p, and temperature last; other engines run temperature first.' },
+    token: { aka: 'tokens', label: 'token', lesson: 10, def: 'A piece of text the model reads or writes. The same word with a capital letter or a leading quote mark is usually a different token. Our toy treats each word as one token.' },
+    repeat_last_n: { aka: 'last_n, penalty window', kind: 'symbol', sym: 'last_n', name: 'repeat_last_n window', label: 'repeat_last_n', lesson: 10, def: 'How many of the most recent tokens the penalties inspect. Setting it to 0 turns off repeat_penalty, frequency_penalty, and presence_penalty.' },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = { GLOSSARY };
   else root.GLOSSARY = GLOSSARY;

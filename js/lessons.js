@@ -411,6 +411,33 @@
 <p class="callout"><b>In one sentence:</b> Temperature can only reshape the words the filters leave behind, so changing {{step_order}} with the exact same knob numbers changes {{level}}, unreadable shares, and {{sensitivity}}.</p>
 `,
     },
+
+    {
+      id: 10,
+      mode: 'sampling',
+      widget: 'window',
+      title: 'Which words count (repeat_last_n)',
+      start: { w: 0.5, b: -2, x: 8, T: 1, repeatLastN: 6, repeatPenalty: 1.5, shift: 4 },
+      sliders: ['x', 'repeatLastN'],
+      newTerms: ['token', 'repeat_last_n'],
+      math: [
+        { title: 'Recent token window', tex: '\\text{window} = \\text{last } \\T{repeat_last_n}{N} \\text{ tokens}', text: 'window = last repeat_last_n tokens (0 turns all three penalties off)', note: 'Tokens older than N steps back receive zero penalty.' },
+      ],
+      reading: `
+<h2>What is inside the window?</h2>
+<p>Lessons 10 to 12 introduce four repetition settings: <b>repeat_penalty</b> (&theta;, 1 = off), <b>frequency_penalty</b> (0 = off), <b>presence_penalty</b> (0 = off), and {{repeat_last_n}} (how many recent {{token|tokens}} they look at; 0 turns all three off).</p>
+<p>Penalties count <b>tokens</b> (pieces of text), not whole words: the same word with a capital letter or a leading quote mark is usually a different token. Our toy treats each word as one token.</p>
+<p>In some llama.cpp-based runners, the instructions count inside the window too, and instructions that say "Answer accept or reject" contain both answer words.</p>
+
+<h2>Try these</h2>
+<ol class="steps">
+<li>Click [[set:{"repeatLastN":6}|last_n = 6]] (the JSON reply start <code>{"answer":"</code>). <b>Which words are inside the window?</b> Only the 6 JSON tokens, where quote mark <code>"</code> already repeats 3 times; "accept" and "reject" sit outside the window and get no penalty.</li>
+<li>Drag to [[set:{"repeatLastN":11}|last_n = 11]] then [[set:{"repeatLastN":13}|last_n = 13]]. <b>What happens as the window reaches the instructions?</b> At 11, "reject" enters the window alone (punished in Figure C); at 13, both "accept" and "reject" are inside.</li>
+<li>Set [[set:{"repeatLastN":0}|last_n = 0]]. <b>Why do the probabilities snap back to baseline?</b> Setting repeat_last_n to 0 empties the window and turns all three penalties off.</li>
+</ol>
+<p class="callout"><b>In one sentence:</b> {{repeat_last_n}} decides which recent {{token|tokens}} (including prompt instructions and JSON punctuation) get penalised, which controls whether {{level}} and {{sensitivity}} move in lessons 11 and 12.</p>
+`,
+    },
   ];
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { LESSONS };
