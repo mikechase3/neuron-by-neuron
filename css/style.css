@@ -180,6 +180,10 @@ body.debug #math .mathrow::before { content: "M" counter(mrow); position: absolu
 
 /* style guide page */
 body.doc { overflow: auto; height: auto; }
+body.doc .top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+body.doc .top-group { display: flex; align-items: center; gap: 10px; }
+body.doc .top-right { justify-self: end; }
+body.doc .lesson-title { min-width: 0; justify-self: center; }
 .sg { max-width: 1100px; margin: 0 auto; padding: 14px; }
 .top .back { color: var(--acc); text-decoration: none; }
 .sgtable { border-collapse: collapse; width: 100%; font-size: 13px; }
