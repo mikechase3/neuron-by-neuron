@@ -65,7 +65,7 @@
       <text x="60" y="86" text-anchor="middle" font-size="13" class="val">$${state.x}</text>
       <text x="60" y="120" text-anchor="middle" font-size="11" data-term="input">INPUT (offer)</text>
       <text x="160" y="62" text-anchor="middle" font-size="13" data-term="w"><tspan class="fm">w</tspan><tspan class="val"> = ${R.fmt(state.w)}</tspan></text>
-      <text x="325" y="43" text-anchor="middle" font-size="15" class="fm" data-term="z">z = w·x + b</text>
+      <text x="325" y="43" text-anchor="middle" font-size="15" class="fm" data-term="z">z = <tspan data-term="w">w</tspan>·<tspan data-term="x">x</tspan> + <tspan data-term="b">b</tspan></text>
       <line x1="241" y1="53" x2="409" y2="53" stroke="var(--line)" stroke-width="1"/>
       <text x="325" y="75" text-anchor="middle" font-size="12" class="val">= ${pn(state.w)} · ${state.x} + ${pn(state.b)}</text>
       <text x="325" y="102" text-anchor="middle" font-size="13" class="val">= ${R.fmt(z)}</text>
@@ -224,14 +224,14 @@
     let last = '<p class="small">Press "1 step on this x" to see the arithmetic of one step.</p>';
     if (s) {
       const lines = [
-        `z &= w\\cdot x + b = ${R.tn(s.w, 3)}\\cdot ${s.x} + ${R.tn(s.b, 3, true)} = ${R.tn(s.z, 3)}`,
-        `p &= \\sigma(z) = \\sigma(${R.tn(s.z, 3)}) = ${R.tn(s.p, 3)}`,
-        `\\T{error}{p - y} &= ${R.tn(s.p, 3)} - ${s.y} = ${R.tn(s.error, 3)}`,
-        `\\dfrac{\\partial L}{\\partial w} &= (p - y)\\,x = ${R.tn(s.error, 3)} \\times ${s.x} = ${R.tn(s.gradW, 3)}`,
-        `\\dfrac{\\partial L}{\\partial b} &= p - y = ${R.tn(s.error, 3)}`,
-        `w &\\leftarrow w - \\eta\\,\\dfrac{\\partial L}{\\partial w} = ${R.tn(s.w, 3)} - ${R.tn(s.eta, 2)} \\times ${R.tn(s.gradW, 3, true)} = \\mathbf{${R.tn(s.wNew, 3)}}`,
-        `b &\\leftarrow b - \\eta\\,\\dfrac{\\partial L}{\\partial b} = ${R.tn(s.b, 3)} - ${R.tn(s.eta, 2)} \\times ${R.tn(s.error, 3, true)} = \\mathbf{${R.tn(s.bNew, 3)}}`,
-        `p(\\$${s.x}) &: ${R.tn(s.p, 3)} \\to ${R.tn(s.pNew, 3)}`,
+        `\\T{z}{z} &= \\T{z}{\\T{w}{w}\\cdot \\T{x}{x} + \\T{b}{b}} = ${R.tn(s.w, 3)}\\cdot ${s.x} + ${R.tn(s.b, 3, true)} = ${R.tn(s.z, 3)}`,
+        `\\T{p}{p} &= \\T{sigmoid}{\\sigma}(\\T{z}{z}) = \\sigma(${R.tn(s.z, 3)}) = ${R.tn(s.p, 3)}`,
+        `\\T{error}{\\T{p}{p} - \\T{y}{y}} &= ${R.tn(s.p, 3)} - ${s.y} = ${R.tn(s.error, 3)}`,
+        `\\T{dldw}{\\dfrac{\\T{partial}{\\partial} \\T{loss}{L}}{\\T{partial}{\\partial} \\T{w}{w}}} &= (\\T{error}{\\T{p}{p} - \\T{y}{y}})\\,\\T{x}{x} = ${R.tn(s.error, 3)} \\times ${s.x} = ${R.tn(s.gradW, 3)}`,
+        `\\T{dldb}{\\dfrac{\\T{partial}{\\partial} \\T{loss}{L}}{\\T{partial}{\\partial} \\T{b}{b}}} &= \\T{error}{\\T{p}{p} - \\T{y}{y}} = ${R.tn(s.error, 3)}`,
+        `\\T{w}{w} &\\leftarrow \\T{update}{\\T{w}{w} - \\T{eta}{\\eta}\\,\\T{dldw}{\\dfrac{\\T{partial}{\\partial} \\T{loss}{L}}{\\T{partial}{\\partial} \\T{w}{w}}}} = ${R.tn(s.w, 3)} - ${R.tn(s.eta, 2)} \\times ${R.tn(s.gradW, 3, true)} = \\mathbf{${R.tn(s.wNew, 3)}}`,
+        `\\T{b}{b} &\\leftarrow \\T{update}{\\T{b}{b} - \\T{eta}{\\eta}\\,\\T{dldb}{\\dfrac{\\T{partial}{\\partial} \\T{loss}{L}}{\\T{partial}{\\partial} \\T{b}{b}}}} = ${R.tn(s.b, 3)} - ${R.tn(s.eta, 2)} \\times ${R.tn(s.error, 3, true)} = \\mathbf{${R.tn(s.bNew, 3)}}`,
+        `\\T{p}{p}(\\$${s.x}) &: ${R.tn(s.p, 3)} \\to ${R.tn(s.pNew, 3)}`,
       ];
       const plain = [
         `z      = w*x + b = ${R.fmt(s.w, 3)}*${s.x} + ${R.fmt(s.b, 3)} = ${R.fmt(s.z, 3)}`,
@@ -247,7 +247,7 @@
         <details class="dbg plaintext"><summary>plain-text version</summary><pre>${plain.join('\n')}</pre></details>`;
     }
     el.innerHTML = `
-      <div class="trainbar"><span><span class="t" data-term="label">label rule</span>: ${R.tex('y = 1 \\text{ if } x \\ge 5 \\text{ else } 0')}</span>
+      <div class="trainbar"><span><span class="t" data-term="label">label rule</span>: ${R.tex('\\T{y}{y} = 1 \\text{ if } \\T{x}{x} \\ge 5 \\text{ else } 0')}</span>
         <span class="small">example: offer $${state.x}, target y = ${N.label(state.x)} (change x with its slider)</span></div>
       ${ok ? '' : '<p class="disabled-note">Training here uses the sigmoid (the error p − y only holds for sigmoid with cross-entropy). Pick sigmoid to train.</p>'}
       <div class="trainbar">
@@ -257,7 +257,7 @@
         <button type="button" data-train="start" ${ok ? '' : 'disabled'}>start from w = 0.1, b = 0</button></div>
       <div class="stats"><span><span class="t" data-term="loss">loss</span> <b>${R.fmt(N.loss(state.w, state.b), 3)}</b></span>
         <span><span class="t" data-term="epoch">epochs</span> <b>${state.epochs}</b></span><span><span class="t" data-term="step">steps</span> <b>${state.steps}</b></span>
-        <span>η <b>${state.eta}</b></span></div>
+        <span><span class="t" data-term="eta">η</span> <b>${state.eta}</b></span></div>
       ${last}`;
   }
 

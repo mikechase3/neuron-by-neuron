@@ -10,6 +10,7 @@ const SLIDER_KEYS = ['w', 'b', 'x', 'eta'];
 
 for (const L of LESSONS) {
   const used = new Set([...L.reading.matchAll(/\{\{(\w+)/g)].map((m) => m[1]));
+  for (const t of L.reading.matchAll(/\\T\{(\w+)\}/g)) used.add(t[1]);
   for (const m of L.math) for (const t of m.tex.matchAll(/\\T\{(\w+)\}/g)) used.add(t[1]);
   for (const id of L.newTerms) used.add(id);
   const missing = [...used].filter((id) => !GLOSSARY[id]);
@@ -18,6 +19,7 @@ for (const L of LESSONS) {
   check(`lesson ${L.id}: no HTML entities inside math (KaTeX shows them as red text)`, inMath.length === 0, inMath.join(' | '));
   check(`lesson ${L.id}: sliders are real`, Array.isArray(L.sliders) && L.sliders.length > 0 && L.sliders.every((k) => SLIDER_KEYS.includes(k)), L.sliders);
   check(`lesson ${L.id}: every new term is introduced in this lesson`, L.newTerms.every((id) => GLOSSARY[id] && GLOSSARY[id].lesson === L.id), L.newTerms.filter((id) => !GLOSSARY[id] || GLOSSARY[id].lesson !== L.id).join(','));
+  check(`lesson ${L.id}: every math row has a title above the equation`, L.math.every((m) => !!m.title), L.math.filter((m) => !m.title).map((m) => m.text).join(' | '));
   check(`lesson ${L.id}: rules rows have a title, a note and a branch (algebra or calculus)`, L.math.filter((m) => m.group === 'rules').every((m) => m.title && m.note && ['algebra', 'calculus'].includes(m.branch)), 'incomplete');
   check(`lesson ${L.id}: no old group name left`, !L.math.some((m) => m.group === 'algebra'), 'old name');
 }
@@ -28,6 +30,9 @@ check('lesson 1 does not show the learning-rate slider', !l1.sliders.includes('e
 check('lesson 2 introduces the learning-rate slider', LESSONS[1].sliders.includes('eta'), LESSONS[1].sliders);
 check('lesson 1 symbols are x, w, b, z, p', ['x', 'w', 'b', 'z', 'p'].every((id) => l1.newTerms.includes(id) && GLOSSARY[id].kind === 'symbol'), 'missing');
 check('lesson 1 never mentions eta, gradient or backpropagation as a new term', !l1.newTerms.some((id) => ['eta', 'gradient', 'backprop', 'chain'].includes(id)), 'present');
+check('lesson 2 defines gradient symbols dldw, dldb, dldz', ['dldw', 'dldb', 'dldz'].every((id) => LESSONS[1].newTerms.includes(id) && GLOSSARY[id] && GLOSSARY[id].kind === 'symbol'), 'missing');
+const m6 = LESSONS[1].math.find((m) => m.title === 'Update rule (bias)');
+check('lesson 2 M6 (update rule bias) tags update, b, eta, dldb and loss', !!m6 && ['update', 'b', 'eta', 'dldb', 'loss'].every((id) => m6.tex.includes(`\\T{${id}}{`)), m6 && m6.tex);
 // The style guide lists every colour the stylesheet defines (so it cannot go stale).
 const fs = require('fs');
 const { TOKENS } = require('../js/styleguide.js');

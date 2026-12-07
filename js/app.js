@@ -35,6 +35,7 @@
   // Author checks, shown in debug mode: ids the lesson uses that the glossary does not define.
   function lint(lesson) {
     const used = new Set([...lesson.reading.matchAll(/\{\{(\w+)/g)].map((m) => m[1]));
+    for (const t of lesson.reading.matchAll(/\\T\{(\w+)\}/g)) used.add(t[1]);
     for (const m of lesson.math) for (const t of m.tex.matchAll(/\\T\{(\w+)\}/g)) used.add(t[1]);
     for (const id of lesson.newTerms) used.add(id);
     const missing = [...used].filter((id) => !GLOSSARY[id]);
@@ -66,27 +67,60 @@
   }
 
   // ---------- hover callouts ----------
+  // Walks from the hovered element up through ancestors, collecting up to maxHoverStack unique
+  // [data-term] entries innermost-first so nested symbols and enclosing expressions share one popup.
+  const HINTS_KEY = 'one-neuron-hints';
+  const THEME_KEY = 'one-neuron-theme';
+  let maxHoverStack = 3;
+  let hintsOn = true;
+  let themeMode = 'auto';
+  function collectTerms(startEl) {
+    const out = [], seen = new Set();
+    let curEl = startEl && startEl.closest ? startEl.closest('[data-term]') : null;
+    while (curEl && out.length < maxHoverStack) {
+      const id = curEl.getAttribute('data-term');
+      if (id && !seen.has(id) && GLOSSARY[id]) {
+        seen.add(id);
+        out.push({ id, g: GLOSSARY[id], el: curEl });
+      }
+      curEl = curEl.parentNode && curEl.parentNode.closest ? curEl.parentNode.closest('[data-term]') : null;
+    }
+    return out;
+  }
+
+  let hideCallout = () => {};
   function bindCallout() {
     const pop = $('callout');
+    let activeEl = null;
+    const clearActive = () => { if (activeEl) { activeEl.classList.remove('term-active'); activeEl = null; } };
+    hideCallout = () => { clearActive(); pop.hidden = true; };
+    document.addEventListener('mouseleave', hideCallout);
     document.addEventListener('mouseover', (e) => {
-      const el = e.target.closest && e.target.closest('[data-term]');
+      if (!hintsOn) { hideCallout(); return; }
+      const terms = collectTerms(e.target);
       const tipEl = e.target.closest && e.target.closest('[data-tip]');
-      const g = el ? GLOSSARY[el.getAttribute('data-term')] : null;
-      if (!g && !tipEl) { pop.hidden = true; return; }
-      let html = '';
-      if (g) {
-        const where = g.lesson === cur.id ? 'new in this lesson' : g.lesson > 8 ? 'parked for a later lesson' : `from lesson ${g.lesson}`;
-        html += `<b>${R.esc(g.label)}</b><div>${R.esc(g.def)}</div><div class="src">${where}</div>` +
-          `<div class="dbg src">term id: ${R.esc(el.getAttribute('data-term'))}</div>`;
+      if (!terms.length && !tipEl) { hideCallout(); return; }
+      clearActive();
+      if (terms.length && terms[0].el.closest && terms[0].el.closest('.katex')) {
+        activeEl = terms[0].el;
+        activeEl.classList.add('term-active');
       }
+      let html = terms.map(({ id, g }, i) => {
+        const where = g.lesson === cur.id ? 'new in this lesson' : g.lesson > 8 ? 'parked for a later lesson' : `from lesson ${g.lesson}`;
+        const ctx = i > 0 ? '<div class="ctx">part of</div>' : '';
+        return `<div class="term-entry${i > 0 ? ' sep' : ''}">${ctx}<b>${R.esc(g.label)}</b><div>${R.esc(g.def)}</div>` +
+          `<div class="src">${where}</div><div class="dbg src">term id: ${R.esc(id)}</div></div>`;
+      }).join('');
       // data-tip: the arithmetic with the numbers on screen right now
-      if (tipEl) html += `<div class="tip${g ? ' sep' : ''}"><span class="src">with these numbers</span><div class="mono">${R.esc(tipEl.getAttribute('data-tip'))}</div></div>`;
+      if (tipEl) html += `<div class="tip${terms.length ? ' sep' : ''}"><span class="src">with these numbers</span><div class="mono">${R.esc(tipEl.getAttribute('data-tip'))}</div></div>`;
       pop.innerHTML = html;
       pop.hidden = false;
-      const r = (el || tipEl).getBoundingClientRect();
-      let left = Math.min(window.innerWidth - 380, Math.max(8, r.left));
+      const r = (terms.length ? terms[0].el : tipEl).getBoundingClientRect();
+      const pw = pop.offsetWidth || 360;
+      const ph = pop.offsetHeight || 0;
+      const left = Math.min(window.innerWidth - pw - 8, Math.max(8, r.left));
       let top = r.bottom + 8;
-      if (top + pop.offsetHeight > window.innerHeight - 8) top = r.top - pop.offsetHeight - 8;
+      if (top + ph > window.innerHeight - 8) top = Math.max(8, r.top - ph - 8);
       pop.style.left = left + 'px'; pop.style.top = top + 'px';
     });
   }
@@ -106,18 +140,104 @@
     $('glossary-body').innerHTML = html || `<p class="nomatch">Nothing matches "${R.esc(query)}".</p>`;
   }
 
-  // ---------- debug mode (author view; the page is for students without it) ----------
+  // ---------- boolean toggle helpers & debug mode ----------
+  const setToggle = (btn, on) => {
+    if (!btn) return;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', String(on));
+  };
+  function setHints(on, save) {
+    hintsOn = on;
+    document.body.classList.toggle('no-hints', !on);
+    setToggle($('toggle-hints'), on);
+    if (!on) hideCallout();
+    if (save) {
+      try { localStorage.setItem(HINTS_KEY, on ? '1' : '0'); }
+      catch (e) { console.warn('one-neuron: could not save the hints setting:', e.message); }
+    }
+    debugReadout();
+  }
+  function setMaxHoverStack(v) {
+    const n = Math.max(1, Math.min(6, Math.round(Number(v))));
+    if (!Number.isFinite(n)) return;
+    maxHoverStack = n;
+    const inp = $('dbg-max-stack');
+    if (inp && document.activeElement !== inp) inp.value = String(n);
+    debugReadout();
+  }
+  function setTheme(mode, save) {
+    const m = mode === 'light' || mode === 'dark' ? mode : 'auto';
+    themeMode = m;
+    if (m === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', m);
+    for (const b of document.querySelectorAll('[data-theme-set]')) {
+      const bm = b.getAttribute('data-theme-set') || 'auto';
+      const active = bm === m;
+      b.classList.toggle('on', active);
+      b.setAttribute('aria-pressed', String(active));
+    }
+    if (save) {
+      try { localStorage.setItem(THEME_KEY, m); }
+      catch (e) { console.warn('one-neuron: could not save the theme setting:', e.message); }
+    }
+    if ($('styleguide') && !$('styleguide').hidden && root.StyleGuide) root.StyleGuide.render($('styleguide'));
+    debugReadout();
+  }
+  root.AppTheme = { set: setTheme, get: () => themeMode };
+
   const DEBUG_KEY = 'one-neuron-debug';
   let debugSaved = true;
   function debugReadout() {
-    const S = Lab.state;
-    $('dbg').innerHTML = `<b>debug</b> · lesson ${cur.id} · w=${S.w} b=${S.b} x=${S.x} η=${S.eta} act=${S.act} tab=${S.tab} · steps=${S.steps} epochs=${S.epochs}<br>` +
+    const S = Lab.state, info = $('dbg-info');
+    if (!info) return;
+    info.innerHTML = `<b>debug</b> · lesson ${cur.id} · w=${S.w} b=${S.b} x=${S.x} η=${S.eta} act=${S.act} tab=${S.tab} · steps=${S.steps} epochs=${S.epochs} · theme=${themeMode} hints=${hintsOn ? 'on' : 'off'} maxHoverStack=${maxHoverStack}<br>` +
       `${R.esc(lint(cur))}${debugSaved ? '' : ' · (could not save this setting: localStorage is blocked)'}<br>` +
       `handles: Figures A-D, Table A / Figure E / Listing A (the tabbed panel), in the lab, R1.. reading sections, M1.. math rows`;
   }
+  // Live runtime config exposed on window.Debug while debug mode is on.
+  const debugApi = {
+    get maxHoverStack() { return maxHoverStack; },
+    set maxHoverStack(v) { setMaxHoverStack(v); },
+    get hintsOn() { return hintsOn; },
+    set hintsOn(v) { setHints(Boolean(v), true); },
+    get theme() { return themeMode; },
+    set theme(v) { setTheme(String(v), true); },
+    get lesson() { return cur.id; },
+    set lesson(v) { const n = Number(v); if (LESSONS.some((l) => l.id === n)) location.hash = '#/' + n; },
+    get w() { return Lab.state.w; },
+    set w(v) { if (Number.isFinite(Number(v))) Lab.set({ w: Number(v) }); },
+    get b() { return Lab.state.b; },
+    set b(v) { if (Number.isFinite(Number(v))) Lab.set({ b: Number(v) }); },
+    get x() { return Lab.state.x; },
+    set x(v) { if (Number.isFinite(Number(v))) Lab.set({ x: Math.min(10, Math.max(0, Math.round(Number(v)))) }); },
+    get eta() { return Lab.state.eta; },
+    set eta(v) { if (Number.isFinite(Number(v)) && Number(v) > 0) Lab.set({ eta: Number(v) }); },
+    get act() { return Lab.state.act; },
+    set act(v) { if (root.Neuron && root.Neuron.ACTIVATIONS[v]) Lab.set({ act: v }); },
+    reset() { resetToStart(); },
+  };
+  function setStyleGuide(on) {
+    $('styleguide').hidden = !on;
+    setToggle($('open-styleguide'), on);
+    if (on) {
+      setGlossary(false);
+      if (root.StyleGuide) root.StyleGuide.render($('styleguide'));
+    }
+  }
+  function setGlossary(on) {
+    $('glossary').hidden = !on;
+    setToggle($('open-glossary'), on);
+    if (on) {
+      if (!$('styleguide').hidden) { $('styleguide').hidden = true; setToggle($('open-styleguide'), false); }
+      $('glossary-search').focus();
+    }
+  }
   function setDebug(on, save) {
     document.body.classList.toggle('debug', on);
-    $('debug-toggle').checked = on;
+    setToggle($('debug-toggle'), on);
+    if (on) root.Debug = debugApi;
+    else delete root.Debug;
+    if (!on && !$('styleguide').hidden) setStyleGuide(false);
     if (save) {
       try { localStorage.setItem(DEBUG_KEY, on ? '1' : '0'); debugSaved = true; }
       catch (e) { debugSaved = false; console.warn('one-neuron: could not save the debug setting:', e.message); }
@@ -129,21 +249,40 @@
     Lab.init();
     bindCallout();
     glossary();
-    let was = '0';
-    try { was = localStorage.getItem(DEBUG_KEY) || '0'; }
-    catch (e) { debugSaved = false; console.warn('one-neuron: could not read the debug setting:', e.message); }
-    setDebug(was === '1', false);
-    $('debug-toggle').addEventListener('change', (e) => setDebug(e.target.checked, true));
+    let wasDebug = '0', wasHints = '1', wasTheme = 'auto';
+    try {
+      wasDebug = localStorage.getItem(DEBUG_KEY) || '0';
+      const savedHints = localStorage.getItem(HINTS_KEY);
+      if (savedHints !== null) wasHints = savedHints;
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme) wasTheme = savedTheme;
+    } catch (e) { debugSaved = false; console.warn('one-neuron: could not read saved settings:', e.message); }
+    setTheme(wasTheme, false);
+    setHints(wasHints !== '0', false);
+    setDebug(wasDebug === '1', false);
+    for (const b of document.querySelectorAll('#theme-seg [data-theme-set]')) {
+      b.addEventListener('click', () => setTheme(b.getAttribute('data-theme-set'), true));
+    }
+    $('dbg-max-stack').addEventListener('change', (e) => setMaxHoverStack(e.target.value));
+    $('dbg-max-stack').addEventListener('input', (e) => setMaxHoverStack(e.target.value));
+    $('toggle-hints').addEventListener('click', () => setHints(!hintsOn, true));
+    $('debug-toggle').addEventListener('click', () => setDebug(!document.body.classList.contains('debug'), true));
     Lab.onRender(debugReadout);
-    $('open-glossary-2').addEventListener('click', (e) => { e.preventDefault(); openGlossary(true); });
+    $('open-glossary-2').addEventListener('click', (e) => { e.preventDefault(); setGlossary(true); });
     $('prev').addEventListener('click', () => { const i = LESSONS.indexOf(cur); if (i > 0) location.hash = '#/' + LESSONS[i - 1].id; });
     $('next').addEventListener('click', () => { const i = LESSONS.indexOf(cur); if (i < LESSONS.length - 1) location.hash = '#/' + LESSONS[i + 1].id; });
     $('reset-lesson').addEventListener('click', resetToStart);
-    const openGlossary = (on) => { $('glossary').hidden = !on; if (on) $('glossary-search').focus(); };
-    $('open-glossary').addEventListener('click', () => openGlossary($('glossary').hidden));
-    $('open-styleguide').addEventListener('click', () => { location.href = 'style-guide.html'; });
+    $('open-glossary').addEventListener('click', () => setGlossary($('glossary').hidden));
+    $('open-styleguide').addEventListener('click', () => setStyleGuide($('styleguide').hidden));
     $('glossary-search').addEventListener('input', (e) => glossary(e.target.value));
-    $('close-glossary').addEventListener('click', () => { $('glossary').hidden = true; });
+    $('close-glossary').addEventListener('click', () => setGlossary(false));
+    $('close-styleguide').addEventListener('click', () => setStyleGuide(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!$('glossary').hidden) setGlossary(false);
+        if (!$('styleguide').hidden) setStyleGuide(false);
+      }
+    });
     $('reading').addEventListener('click', (e) => {
       const b = e.target.closest('button.try'); if (!b) return;
       const patch = JSON.parse(b.dataset.set);

@@ -16,6 +16,24 @@
     check('Figures A to D and the Table A panel are all titled', ['Figure A', 'Figure B', 'Figure C', 'Figure D', 'Table A'].every((L) => [...document.querySelectorAll('.figtag')].some((t) => t.textContent === L)) && ![...document.querySelectorAll('.figtag')].some((t) => /Figure E/.test(t.textContent)), [...document.querySelectorAll('.figtag')].map((t) => t.textContent));
     check('Figure A: the formula is bold and the working is grey, with no interface blue', q('#diagram text.fm[data-term="z"]') && q('#diagram text.val') && !/var\(--acc\)/.test(q('#diagram').innerHTML) && getComputedStyle(q('#diagram text.fm[data-term="z"]')).fontWeight >= 600 && getComputedStyle(q('#diagram text.val')).fill !== getComputedStyle(q('#diagram text.fm')).fill, 'hierarchy missing');
     check('sliders have an explicit accent colour (not the browser default)', getComputedStyle(q('#r-w')).accentColor !== 'auto', getComputedStyle(q('#r-w')).accentColor);
+    check('Figure C number input is left-aligned with room for the spinner', getComputedStyle(q('#n-w')).textAlign === 'left' && q('#n-w').getBoundingClientRect().width >= 84, getComputedStyle(q('#n-w')).textAlign + ' ' + q('#n-w').getBoundingClientRect().width);
+    check('Hints toggle starts on (boolean button)', q('#toggle-hints').getAttribute('aria-pressed') === 'true' && !document.body.classList.contains('no-hints'), q('#toggle-hints').getAttribute('aria-pressed'));
+    check('Theme toggle starts on Auto and switches between dark, light, and auto', (() => {
+      const darkBtn = q('#theme-seg [data-theme-set="dark"]'), lightBtn = q('#theme-seg [data-theme-set="light"]'), autoBtn = q('#theme-seg [data-theme-set="auto"]');
+      const initAuto = !document.documentElement.hasAttribute('data-theme') && autoBtn.getAttribute('aria-pressed') === 'true';
+      darkBtn.click();
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark' && darkBtn.getAttribute('aria-pressed') === 'true';
+      lightBtn.click();
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light' && lightBtn.getAttribute('aria-pressed') === 'true';
+      autoBtn.click();
+      const backAuto = !document.documentElement.hasAttribute('data-theme') && autoBtn.getAttribute('aria-pressed') === 'true';
+      return initAuto && isDark && isLight && backAuto;
+    })(), document.documentElement.getAttribute('data-theme'));
+    check('window.Debug is absent while debug mode is off', root.Debug === undefined, typeof root.Debug);
+    q('#toggle-hints').click();
+    q('#diagram text[data-term="p"]').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    check('turning Hints off hides hover callouts', q('#toggle-hints').getAttribute('aria-pressed') === 'false' && q('#callout').hidden, q('#callout').hidden);
+    q('#toggle-hints').click();
     q('#diagram rect[pointer-events="all"]').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
     check('hovering the empty middle of the output box also shows the numbers', !q('#callout').hidden && /σ\(−1\.50\)/.test(q('#callout').textContent), q('#callout').textContent);
     check('new terms: symbols listed apart, alphabetical (b p w x z)', [...document.querySelectorAll('#newterms dl:first-of-type .sym')].map((e) => e.textContent).join(' ') === 'b p w x z', [...document.querySelectorAll('#newterms dl:first-of-type .sym')].map((e) => e.textContent).join(' '));
@@ -49,17 +67,43 @@
     check('debug mode is off by default', !document.body.classList.contains('debug') && !vis('#dbg'), 'on' && !vis('#open-styleguide'), 'on');
     q('#debug-toggle').click();
     check('debug toggle shows the readout and R/M handles', document.body.classList.contains('debug') && vis('#dbg') && /lesson 1/.test(q('#dbg').textContent), q('#dbg').textContent.slice(0, 80));
+    check('window.Debug exposes live getters/setters while debug is on', !!root.Debug && root.Debug.maxHoverStack === 3 && (() => {
+      const prevW = root.Debug.w;
+      root.Debug.maxHoverStack = 2;
+      root.Debug.w = 1.25;
+      const ok = root.Debug.maxHoverStack === 2 && Number(q('#dbg-max-stack').value) === 2 && S.w === 1.25;
+      root.Debug.maxHoverStack = 3;
+      root.Debug.w = prevW;
+      return ok;
+    })(), root.Debug && root.Debug.maxHoverStack);
     check('debug lint finds no undefined term ids in lesson 1', /defined/.test(q('#dbg').textContent) && !/UNDEFINED/.test(q('#dbg').textContent), q('#dbg').textContent);
     check('plain-text twins of the math show in debug mode', vis('#math details.plaintext'), 'hidden');
-    check('the Style guide button shows only in debug mode and opens style-guide.html', vis('#open-styleguide') && q('#open-styleguide').tagName === 'BUTTON', 'hidden or not a button');
+    check('the Style guide button shows only in debug mode and toggles the in-page drawer', vis('#open-styleguide') && q('#open-styleguide').tagName === 'BUTTON' && q('#open-styleguide').getAttribute('aria-pressed') === 'false', 'hidden or wrong state');
+    q('#open-styleguide').click();
+    check('clicking Style guide opens the in-page drawer with live colours', vis('#styleguide') && q('#open-styleguide').getAttribute('aria-pressed') === 'true' && q('#styleguide [data-sg="colours"] tr'), 'not open or empty');
+    q('#open-styleguide').click();
+    check('clicking Style guide again hides the drawer', !vis('#styleguide') && q('#open-styleguide').getAttribute('aria-pressed') === 'false', 'still open');
     q('#debug-toggle').click();
     check('plain-text twins are hidden when debug is off', !!q('#math details.plaintext') && !vis('#math details.plaintext'), 'visible');
-    check('debug toggle turns it off again', !document.body.classList.contains('debug') && !vis('#dbg'), 'still on');
+    check('debug toggle turns it off again', !document.body.classList.contains('debug') && !vis('#dbg') && root.Debug === undefined, 'still on');
     check('lesson 1 math has a hoverable P(reject)', !!q('#math [data-term="preject"]'), 'missing');
     check('Figure A has a hoverable z', !!q('#diagram [data-term="z"]'), 'missing');
     location.hash = '#/2'; root.dispatchEvent(new HashChangeEvent('hashchange'));
     check('lesson 2 shows the learning-rate slider with its heading', vis('#sli-eta') && [...document.querySelectorAll('.sgroup')].some((h) => !h.hidden && /hyperparameter/.test(h.textContent)), 'hidden');
     check('lesson 2 new terms include symbols eta and y', ['η', 'y'].every((c) => [...document.querySelectorAll('#newterms .sym')].some((e) => e.textContent === c)), 'missing');
+    check('lesson 2 has no KaTeX parse errors', !q('.katex-error'), q('.katex-error') && q('.katex-error').textContent);
+    const m5Eta = q('#math [data-term="update"] [data-term="eta"]');
+    m5Eta && m5Eta.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    check('hovering eta inside M5 stacks learning rate and update rule', !q('#callout').hidden && /learning rate/.test(q('#callout').textContent) && /update rule/.test(q('#callout').textContent) && /part of/.test(q('#callout').textContent), q('#callout').textContent);
+    const m5Loss = q('#math [data-term="update"] [data-term="dldw"] [data-term="loss"]');
+    m5Loss && m5Loss.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    check('hovering L inside M5 stacks loss, dL/dw and update rule', !q('#callout').hidden && /loss L/.test(q('#callout').textContent) && /∂L\/∂w/.test(q('#callout').textContent) && /update rule/.test(q('#callout').textContent), q('#callout').textContent);
+    const m6Loss = q('#math [data-term="update"] [data-term="dldb"] [data-term="loss"]');
+    m6Loss && m6Loss.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    check('hovering L inside M6 stacks loss, dL/db and update rule', !q('#callout').hidden && /loss L/.test(q('#callout').textContent) && /∂L\/∂b/.test(q('#callout').textContent) && /update rule/.test(q('#callout').textContent), q('#callout').textContent);
+    const readEta = q('#reading .katex-display [data-term="update"] [data-term="eta"]');
+    readEta && readEta.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    check('hovering eta in lesson 2 reading equation stacks learning rate and update rule', !q('#callout').hidden && /learning rate/.test(q('#callout').textContent) && /update rule/.test(q('#callout').textContent), q('#callout').textContent);
     check('lesson 2 starts at w = 0.1, b = 0, x = 8', S.w === 0.1 && S.b === 0 && S.x === 8, [S.w, S.b, S.x]);
     click(q('[data-train="step"]'));
     check('one step on $8 gives w = 0.348', near(S.w, 0.348), S.w);
@@ -75,6 +119,7 @@
     click(q('[data-act="sigmoid"]'));
 
     location.hash = '#/3'; root.dispatchEvent(new HashChangeEvent('hashchange'));
+    check('lesson 3 has no KaTeX parse errors', !q('.katex-error'), q('.katex-error') && q('.katex-error').textContent);
     check('lesson 3 opens on the Code tab', S.tab === 'code' && !!q('#code-lines'), S.tab);
     for (let i = 0; i < 10; i++) click(q('[data-run="line"]'));  // line 1, then lines 2..10 for offer $0
     for (let i = 0; i < 4; i++) click(q('[data-run="line"]'));   // lines 2..5 for offer $1, next line 6

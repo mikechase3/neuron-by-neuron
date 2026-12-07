@@ -13,6 +13,8 @@
 <script defer src="js/render.js"></script>
 <script defer src="js/lab.js"></script>
 <script defer src="js/stepper.js"></script>
+<script defer src="js/styleguide.js"></script>
+<script defer src="js/styleguide-page.js"></script>
 <script defer src="js/app.js"></script>
 <script defer src="js/selftest.js"></script>
 </head>
@@ -24,9 +26,15 @@
   <button id="next" type="button">Next &rarr;</button>
   <span class="spacer"></span>
   <button id="reset-lesson" type="button" title="Put the lab back where this lesson starts">Reset to lesson start</button>
-  <label class="dbgtoggle" title="Show author handles (R1, M2 ...), the live numbers and term ids. Not for students."><input type="checkbox" id="debug-toggle"> debug</label>
-  <button id="open-styleguide" class="dbg" type="button" title="Colours and type, with what each means (author view)">Style guide</button>
-  <button id="open-glossary" type="button">Glossary</button>
+  <span class="seg" id="theme-seg" role="group" aria-label="Theme">
+    <button type="button" data-theme-set="auto" aria-pressed="true" class="on">Auto</button>
+    <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+    <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+  </span>
+  <button id="toggle-hints" class="toggle on" type="button" aria-pressed="true" title="Turn hover hints on or off">Hints</button>
+  <button id="debug-toggle" class="toggle dbg-btn" type="button" aria-pressed="false" title="Show author handles (R1, M2 ...), the live numbers and term ids. Not for students.">Debug</button>
+  <button id="open-styleguide" class="toggle dbg" type="button" aria-pressed="false" title="Show or hide the style guide (author view)">Style guide</button>
+  <button id="open-glossary" class="toggle" type="button" aria-pressed="false" title="Show or hide the glossary">Glossary</button>
   <span class="badge" title="Laid out for a 1920x1080 screen">widescreen only</span>
 </header>
 
@@ -34,7 +42,13 @@
   <section class="col reading" id="reading" aria-label="Reading"></section>
 
   <section class="col lab" aria-label="Lab">
-    <div id="dbg" class="dbg panel mono small" aria-label="Debug readout"></div>
+    <div id="dbg" class="dbg panel mono small" aria-label="Debug readout">
+      <div id="dbg-info"></div>
+      <div id="dbg-controls" class="dbg-controls">
+        <label>maxHoverStack <input type="number" id="dbg-max-stack" min="1" max="6" step="1" value="3"></label>
+        <span class="small">console: <code>Debug</code></span>
+      </div>
+    </div>
 
     <div class="panel" id="fig-a">
       <div class="ph"><span><span class="figtag">Figure A</span> The neuron</span></div>
@@ -79,6 +93,38 @@
 <aside id="glossary" class="drawer" hidden aria-label="Glossary">
   <div class="drawer-head"><b>Glossary</b> <input type="search" id="glossary-search" placeholder="Search terms, symbols, other names" aria-label="Search the glossary"> <button id="close-glossary" type="button">Close</button></div>
   <div id="glossary-body"></div>
+</aside>
+
+<aside id="styleguide" class="drawer wide" hidden aria-label="Style guide">
+  <div class="drawer-head">
+    <b>Style guide</b>
+    <span class="spacer"></span>
+    <span class="small">Theme:</span>
+    <button type="button" data-theme-set="auto">Auto</button>
+    <button type="button" data-theme-set="light">Light</button>
+    <button type="button" data-theme-set="dark">Dark</button>
+    <button id="close-styleguide" type="button">Close</button>
+  </div>
+  <section class="panel">
+    <div class="ph">Colours <span class="small" data-sg="theme-now"></span></div>
+    <table class="sgtable" data-sg="colours"></table>
+  </section>
+  <section class="panel">
+    <div class="ph">Type</div>
+    <table class="sgtable" data-sg="type"></table>
+  </section>
+  <section class="panel">
+    <div class="ph">Pieces, as they look in the lessons</div>
+    <div class="sgpieces">
+      <div><div class="small">a term you can hover (dotted underline)</div><span class="t">forward pass</span> &nbsp; <span class="t new">weight</span> <span class="small">(new in this lesson: bold)</span></div>
+      <div><div class="small">a button that sets the lab</div><button type="button" class="try">w = 0.5, b = &minus;2</button></div>
+      <div><div class="small">figure label</div><span class="figtag">Figure D</span> Output for every offer</div>
+      <div><div class="small">rule tag</div><span class="branch algebra">algebra</span> <span class="branch calculus">calculus</span></div>
+      <div><div class="small">watch-out box</div><div class="callout" style="max-width:340px"><b>Watch out:</b> a gradient is not the new weight.</div></div>
+      <div><div class="small">accept and reject</div><b class="ok">accept</b> &nbsp; <b class="bad">reject</b></div>
+      <div><div class="small">legend keys (Figure D)</div><span class="key" style="display:flex;gap:14px"><span><i class="kdot"></i> current offer</span><span><i class="kdash"></i> boundary</span><span><i class="kthr"></i> threshold</span><span><i class="kline"></i> output</span></span></div>
+    </div>
+  </section>
 </aside>
 </body>
 </html>

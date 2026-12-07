@@ -19,12 +19,12 @@
       newTerms: ['ultimatum', 'equilibrium', 'fairness', 'neuron', 'input', 'x', 'w', 'b', 'parameters', 'init', 'z', 'logit', 'threshold',
                  'activation', 'sigmoid', 'e', 'negexp', 'p', 'preject', 'forward', 'fifty', 'linear', 'tanh', 'relu', 'hidden'],
       math: [
-        { tex: '\\T{z}{z} = \\T{w}{w}\\cdot \\T{x}{x} + \\T{b}{b}', text: 'z = w*x + b', note: 'weighted sum' },
-        { tex: '\\T{sigmoid}{\\sigma}(z) = \\dfrac{1}{1 + \\T{e}{e}^{-z}}', text: 'sigma(z) = 1 / (1 + e^(-z))', note: 'sigmoid, the activation' },
-        { tex: '\\T{p}{p} = \\sigma(z) = P(\\text{accept})', text: 'p = sigma(z) = P(accept)', note: 'the output' },
-        { tex: '\\T{preject}{P(\\text{reject})} = 1 - p', text: 'P(reject) = 1 - p', note: '' },
-        { tex: '\\T{fifty}{z = 0} \\iff x = -\\dfrac{b}{w}', text: 'decision boundary: z = 0, so x = -b / w', note: 'the offer where p = 0.5 exactly: b slides it, w sets the steepness there' },
-        { group: 'rules', branch: 'algebra', title: 'Negative exponent rule', tex: '\\T{negexp}{a^{-n}} = \\dfrac{1}{a^{n}}', text: 'a^(-n) = 1 / a^n', note: 'A negative exponent means "one over". The sigmoid uses it: e^(-z) = 1 / e^z, and e^(-3) = 1 / e^3 ≈ 0.05.' },
+        { title: 'Weighted sum', tex: '\\T{z}{z = \\T{w}{w}\\cdot \\T{x}{x} + \\T{b}{b}}', text: 'z = w*x + b', note: '' },
+        { title: 'Sigmoid (the activation)', tex: '\\T{sigmoid}{\\sigma(\\T{z}{z}) = \\dfrac{1}{1 + \\T{negexp}{\\T{e}{e}^{-\\T{z}{z}}}}}', text: 'sigma(z) = 1 / (1 + e^(-z))', note: '' },
+        { title: 'The output', tex: '\\T{p}{p = \\T{sigmoid}{\\sigma}(\\T{z}{z}) = P(\\text{accept})}', text: 'p = sigma(z) = P(accept)', note: '' },
+        { title: 'Probability of rejecting', tex: '\\T{preject}{P(\\text{reject}) = 1 - \\T{p}{p}}', text: 'P(reject) = 1 - p', note: '' },
+        { title: 'Decision boundary', tex: '\\T{fifty}{\\T{z}{z} = 0 \\iff \\T{x}{x} = -\\dfrac{\\T{b}{b}}{\\T{w}{w}}}', text: 'decision boundary: z = 0, so x = -b / w', note: 'the offer where p = 0.5 exactly: b slides it, w sets the steepness there' },
+        { group: 'rules', branch: 'algebra', title: 'Negative exponent rule', tex: '\\T{negexp}{a^{-n} = \\dfrac{1}{a^{n}}}', text: 'a^(-n) = 1 / a^n', note: 'A negative exponent means "one over". The sigmoid uses it: e^(-z) = 1 / e^z, and e^(-3) = 1 / e^3 ≈ 0.05.' },
         { group: 'rules', branch: 'algebra', title: 'Fractional exponent rule (a root)', tex: 'a^{1/n} = \\sqrt[n]{a}', text: 'a^(1/n) = the nth root of a', note: 'A fractional exponent means a root: 16^(1/2) = 4. Easy to mix up with the rule above (this lesson does not use it).' },
       ],
       reading: `
@@ -34,11 +34,11 @@
 
 <h2>The smallest network: one neuron</h2>
 <p><b>Figure A</b> (top of the middle column) shows it: one {{input}} node, one output node, and one arrow between them that carries the {{w|weight}}, plus a second small arrow from below that carries the {{b|bias}}.</p>
-<p>The neuron takes the {{z|weighted sum}} \\( \\T{z}{z} = \\T{w}{w}\\cdot \\T{x}{x} + \\T{b}{b} \\), then squashes it with the {{sigmoid}}, its {{activation}}. Out comes \\( \\T{p}{p} \\), the probability that it accepts. The neuron accepts when \\( p \\ge 0.5 \\) (at least even odds), and rejects otherwise: that cutoff is the {{threshold|decision threshold}}, the same rule Figure B prints under each activation.</p>
-<p>Only \\(w\\) and \\(b\\) can change. They are the {{parameters}}; before training they start as small random numbers ({{init}}).</p>
+<p>The neuron takes the {{z|weighted sum}} \\( \\T{z}{z = \\T{w}{w}\\cdot \\T{x}{x} + \\T{b}{b}} \\), then squashes it with the {{sigmoid}}, its {{activation}}. Out comes \\( \\T{p}{p} \\), the probability that it accepts. The neuron accepts when \\( \\T{threshold}{\\T{p}{p} \\ge 0.5} \\) (at least even odds), and rejects otherwise: that cutoff is the {{threshold|decision threshold}}, the same rule Figure B prints under each activation.</p>
+<p>Only \\(\\T{w}{w}\\) and \\(\\T{b}{b}\\) can change. They are the {{parameters}}; before training they start as small random numbers ({{init}}).</p>
 
 <h2>A forward pass in your head</h2>
-<p>A {{forward}} runs one offer through with the parameters held fixed. With \\( w = 0.5,\\ b = -2 \\):</p>
+<p>A {{forward}} runs one offer through with the parameters held fixed. With \\( \\T{w}{w} = 0.5,\\ \\T{b}{b} = -2 \\):</p>
 <table class="work">
 <tr><th>offer</th><th class="n">z = 0.5·x − 2</th><th class="n">e<sup>−z</sup></th><th class="n">p = σ(z)</th><th>reads as</th></tr>
 <tr><td>$1</td><td class="n">−1.5</td><td class="n">4.48</td><td class="n">0.18</td><td>18% chance of accepting: mostly <b>reject</b></td></tr>
@@ -46,25 +46,25 @@
 <tr><td>$10</td><td class="n">3</td><td class="n">0.05</td><td class="n">0.95</td><td>mostly <b>accept</b></td></tr>
 </table>
 <p>For $10, using the {{negexp|negative-exponent rule}}:</p>
-<p>\\[ e^{-3} = \\dfrac{1}{e^{3}} = \\dfrac{1}{20.1} \\approx 0.05, \\qquad p = \\dfrac{1}{1.05} \\approx 0.95 \\]</p>
+<p>\\[ \\T{negexp}{\\T{e}{e}^{-3} = \\dfrac{1}{\\T{e}{e}^{3}}} = \\dfrac{1}{20.1} \\approx 0.05, \\qquad \\T{p}{p} = \\dfrac{1}{1.05} \\approx 0.95 \\]</p>
 <p><b>The sign of z decides the lean:</b> z &gt; 0 exactly when p &gt; 0.5.</p>
 <p>[[set:{"w":0.5,"b":-2,"x":1}|set w = 0.5, b = −2, offer $1]] [[set:{"x":4}|offer $4]] [[set:{"x":10}|offer $10]]</p>
 
 <h2>What w and b each do</h2>
-<p><b>Figure D</b> plots the neuron's answer for every offer. The offer where the curve reaches \\( p = 0.5 \\) is the {{fifty|decision boundary}}, the dotted vertical line. It sits where z = 0, at \\( x = -b/w \\). With \\( w = 0.5,\\ b = -2 \\) it is \\( 2/0.5 = 4 \\), so $4.</p>
+<p><b>Figure D</b> plots the neuron's answer for every offer. The offer where the curve reaches \\( \\T{threshold}{\\T{p}{p} = 0.5} \\) is the {{fifty|decision boundary}}, the dotted vertical line. It sits where z = 0, at \\( \\T{fifty}{\\T{x}{x} = -\\T{b}{b}/\\T{w}{w}} \\). With \\( \\T{w}{w} = 0.5,\\ \\T{b}{b} = -2 \\) it is \\( 2/0.5 = 4 \\), so $4.</p>
 <ul>
 <li><b>b slides that line left or right.</b> With a positive w, a more negative b pushes it right (a bigger offer is needed before the neuron leans accept) and a less negative b pulls it left.</li>
 <li><b>w sets how steep the curve is</b> where it crosses: the bigger w is, the sharper the switch from reject to accept.</li>
 </ul>
 <p>Try these two and watch Figure D:</p>
 <ol class="steps">
-<li>Click [[set:{"w":0.5,"b":0}|no bias: b = 0]]. <b>Why does the neuron switch to accept at $0?</b> With b = 0, \\( z = w \\cdot x \\), so z is 0 only when the offer is $0. That makes the decision boundary \\( -b/w = 0 \\), which is $0. Every offer above $0 then gives \\( z > 0 \\), so p is above 0.5 and the neuron accepts it, even $1 (\\( z = 0.5 \\cdot 1 = 0.5 \\), so \\( p = 0.62 \\)). Only b can slide the decision boundary away from $0.</li>
-<li>Click [[set:{"w":0,"b":-2}|no weight: w = 0]]. <b>Why is the curve flat?</b> With w = 0, \\( z = 0 \\cdot x + b = b \\), so z no longer depends on the offer. Then \\( p = \\sigma(-2) = 0.12 \\) for every offer: a 12% chance of accepting, whatever is offered. The neuron ignores the offer. There is also no decision boundary (Figure D's legend says "none"), because \\( -b/w \\) would divide by zero.</li>
+<li>Click [[set:{"w":0.5,"b":0}|no bias: b = 0]]. <b>Why does the neuron switch to accept at $0?</b> With b = 0, \\( \\T{z}{z = \\T{w}{w} \\cdot \\T{x}{x}} \\), so z is 0 only when the offer is $0. That makes the decision boundary \\( \\T{fifty}{-\\T{b}{b}/\\T{w}{w}} = 0 \\), which is $0. Every offer above $0 then gives \\( \\T{z}{z} > 0 \\), so p is above 0.5 and the neuron accepts it, even $1 (\\( \\T{z}{z} = 0.5 \\cdot 1 = 0.5 \\), so \\( \\T{p}{p} = 0.62 \\)). Only b can slide the decision boundary away from $0.</li>
+<li>Click [[set:{"w":0,"b":-2}|no weight: w = 0]]. <b>Why is the curve flat?</b> With w = 0, \\( \\T{z}{z = 0 \\cdot \\T{x}{x} + \\T{b}{b} = \\T{b}{b}} \\), so z no longer depends on the offer. Then \\( \\T{p}{p} = \\T{sigmoid}{\\sigma}(-2) = 0.12 \\) for every offer: a 12% chance of accepting, whatever is offered. The neuron ignores the offer. There is also no decision boundary (Figure D's legend says "none"), because \\( \\T{fifty}{-\\T{b}{b}/\\T{w}{w}} \\) would divide by zero.</li>
 </ol>
 
 <h2>Many settings, the same decisions</h2>
 <p>Suppose we want a responder that accepts a fair split: $5 or more, and rejects less. That is a fairness rule we chose (lesson 2 uses it as its labels), not the game-theory answer from the first section, which is to accept everything.</p>
-<p>Many pairs of w and b make the neuron behave that way. Any \\( w > 0 \\) with \\( -b/w \\) above 4 and no more than 5 puts the decision boundary between $4 and $5 (the dotted line in Figure D), and training finds one of them. Try three:</p>
+<p>Many pairs of w and b make the neuron behave that way. Any \\( \\T{w}{w} > 0 \\) with \\( \\T{fifty}{-\\T{b}{b}/\\T{w}{w}} \\) above 4 and no more than 5 puts the decision boundary between $4 and $5 (the dotted line in Figure D), and training finds one of them. Try three:</p>
 <p>[[set:{"w":0.5,"b":-2.25}|w = 0.5, b = −2.25]] puts the boundary at $4.50. [[set:{"w":2,"b":-9}|w = 2, b = −9]] puts it at $4.50 too, but switches more sharply. [[set:{"w":0.6,"b":-3}|w = 0.6, b = −3]] puts it at exactly $5, so the neuron is undecided at $5.</p>
 
 <h2>Other activation functions</h2>
@@ -88,16 +88,16 @@
       start: { w: 0.1, b: 0, x: 8, act: 'sigmoid', eta: 0.1, tab: 'train' },
       tabs: ['table', 'train'],
       sliders: ['w', 'b', 'x', 'eta'],
-      newTerms: ['y', 'label', 'error', 'loss', 'gradient', 'partial', 'eta', 'hyperparameter', 'update', 'descent', 'backprop', 'chain', 'dzdw', 'dzdb', 'step'],
+      newTerms: ['y', 'label', 'error', 'loss', 'gradient', 'dldw', 'dldb', 'dldz', 'partial', 'eta', 'hyperparameter', 'update', 'descent', 'backprop', 'chain', 'dzdw', 'dzdb', 'step'],
       math: [
-        { title: 'The target (label rule)', tex: '\\T{y}{y} = \\begin{cases} 1 & x \\ge 5 \\\\ 0 & \\text{otherwise} \\end{cases}', text: 'y = 1 if x >= 5 else 0', note: '' },
-        { title: 'Error signal', tex: '\\T{error}{p - y}', text: 'error = p - y', note: '' },
-        { title: 'Chain rule (weight)', tex: '\\T{chain}{\\dfrac{\\partial L}{\\partial w}} = \\dfrac{\\partial L}{\\partial z}\\cdot\\T{dzdw}{\\dfrac{\\partial z}{\\partial w}} = (p - y)\\cdot x', text: 'dL/dw = dL/dz * dz/dw = (p - y) * x', note: '' },
-        { title: 'Chain rule (bias)', tex: '\\dfrac{\\partial L}{\\partial b} = \\dfrac{\\partial L}{\\partial z}\\cdot\\T{dzdb}{\\dfrac{\\partial z}{\\partial b}} = (p - y)\\cdot 1', text: 'dL/db = dL/dz * dz/db = (p - y) * 1', note: '' },
-        { title: 'Update rule (weight)', tex: '\\T{update}{w \\leftarrow w - \\T{eta}{\\eta}\\,\\dfrac{\\partial L}{\\partial w}}', text: 'w <- w - eta * dL/dw', note: '' },
-        { title: 'Update rule (bias)', tex: 'b \\leftarrow b - \\eta\\,\\dfrac{\\partial L}{\\partial b}', text: 'b <- b - eta * dL/db', note: '' },
+        { title: 'The target (label rule)', tex: '\\T{label}{\\T{y}{y} = \\begin{cases} 1 & \\T{x}{x} \\ge 5 \\\\ 0 & \\text{otherwise} \\end{cases}}', text: 'y = 1 if x >= 5 else 0', note: '' },
+        { title: 'Error signal', tex: '\\T{error}{\\T{p}{p} - \\T{y}{y}}', text: 'error = p - y', note: '' },
+        { title: 'Chain rule (weight)', tex: '\\T{chain}{\\T{dldw}{\\dfrac{\\T{partial}{\\partial} \\T{loss}{L}}{\\T{partial}{\\partial} \\T{w}{w}}} = \\T{dldz}{\\dfrac{\\T{partial}{\\partial} \\T{loss}{L}}{\\T{partial}{\\partial} \\T{z}{z}}}\\cdot\\T{dzdw}{\\dfrac{\\T{partial}{\\partial} \\T{z}{z}}{\\T{partial}{\\partial} \\T{w}{w}}} = (\\T{error}{\\T{p}{p} - \\T{y}{y}})\\cdot \\T{x}{x}}', text: 'dL/dw = dL/dz * dz/dw = (p - y) * x', note: '' },
+        { title: 'Chain rule (bias)', tex: '\\T{chain}{\\T{dldb}{\\dfrac{\\T{partial}{\\partial} \\T{loss}{L}}{\\T{partial}{\\partial} \\T{b}{b}}} = \\T{dldz}{\\dfrac{\\T{partial}{\\partial} \\T{loss}{L}}{\\T{partial}{\\partial} \\T{z}{z}}}\\cdot\\T{dzdb}{\\dfrac{\\T{partial}{\\partial} \\T{z}{z}}{\\T{partial}{\\partial} \\T{b}{b}}} = (\\T{error}{\\T{p}{p} - \\T{y}{y}})\\cdot 1}', text: 'dL/db = dL/dz * dz/db = (p - y) * 1', note: '' },
+        { title: 'Update rule (weight)', tex: '\\T{update}{\\T{w}{w} \\leftarrow \\T{w}{w} - \\T{eta}{\\eta}\\,\\T{dldw}{\\dfrac{\\T{partial}{\\partial} \\T{loss}{L}}{\\T{partial}{\\partial} \\T{w}{w}}}}', text: 'w <- w - eta * dL/dw', note: '' },
+        { title: 'Update rule (bias)', tex: '\\T{update}{\\T{b}{b} \\leftarrow \\T{b}{b} - \\T{eta}{\\eta}\\,\\T{dldb}{\\dfrac{\\T{partial}{\\partial} \\T{loss}{L}}{\\T{partial}{\\partial} \\T{b}{b}}}}', text: 'b <- b - eta * dL/db', note: '' },
         { group: 'rules', branch: 'algebra', title: 'Subtracting a negative', tex: 'a - (-c) = a + c', text: 'a - (-c) = a + c', note: 'Two minuses make a plus. The update w <- w - eta * gradient adds to w when the gradient is negative: 0.1 - 0.1 * (-2.48) = 0.1 + 0.248.' },
-        { title: 'Cross-entropy loss', tex: '\\T{loss}{L} = -\\left[\\,y \\ln p + (1-y)\\ln(1-p)\\,\\right]', text: 'L = -[y ln p + (1 - y) ln(1 - p)]', note: 'Lesson 4 explains it.' },
+        { title: 'Cross-entropy loss', tex: '\\T{loss}{L = -\\left[\\,\\T{y}{y} \\ln \\T{p}{p} + (1-\\T{y}{y})\\ln(1-\\T{p}{p})\\,\\right]}', text: 'L = -[y ln p + (1 - y) ln(1 - p)]', note: 'Lesson 4 explains it.' },
       ],
       reading: `
 <h2>From sliders to arithmetic</h2>
@@ -105,36 +105,36 @@
 
 <h2>Four new pieces</h2>
 <table class="work">
-<tr><td>{{y|target y}}</td><td>The answer we want. Not a layer of the network: it is what the output p gets compared to. Here \\( y = 1 \\) (accept) if the offer is $5 or more, else \\( y = 0 \\). It is 0 or 1 because p is a probability and we are sure of the answer.</td></tr>
-<tr><td>{{error|error signal}}</td><td>\\( p - y \\). Negative: p should have been higher. Positive: lower.</td></tr>
-<tr><td>{{gradient}}</td><td>How the loss changes when a parameter is nudged. A direction and a size, <b>not the new value</b>.</td></tr>
+<tr><td>{{y|target y}}</td><td>The answer we want. Not a layer of the network: it is what the output p gets compared to. Here \\( \\T{y}{y} = 1 \\) (accept) if the offer is $5 or more, else \\( \\T{y}{y} = 0 \\). It is 0 or 1 because p is a probability and we are sure of the answer.</td></tr>
+<tr><td>{{error|error signal}}</td><td>\\( \\T{error}{\\T{p}{p} - \\T{y}{y}} \\). Negative: p should have been higher. Positive: lower.</td></tr>
+<tr><td>{{gradient}}</td><td>How the {{loss|loss L}} changes when a parameter is nudged. A direction and a size, <b>not the new value</b>.</td></tr>
 <tr><td>{{eta|learning rate η}}</td><td>η is the Greek letter <b>eta</b> ("AY-tuh"; it is not an n). How big a step to take. We use 0.1. It is a {{hyperparameter}}: you choose it, and training does not change it. It joins the controls (Figure C) from this lesson on.</td></tr>
 </table>
 <p>The {{update|update rules}}, the whole of training for one neuron:</p>
-\\[ w \\leftarrow w - \\eta\\,(p - y)\\,x \\qquad\\qquad b \\leftarrow b - \\eta\\,(p - y) \\]
+\\[ \\T{update}{\\T{w}{w} \\leftarrow \\T{w}{w} - \\T{eta}{\\eta}\\,(\\T{error}{\\T{p}{p} - \\T{y}{y}})\\,\\T{x}{x}} \\qquad\\qquad \\T{update}{\\T{b}{b} \\leftarrow \\T{b}{b} - \\T{eta}{\\eta}\\,(\\T{error}{\\T{p}{p} - \\T{y}{y}})} \\]
 
 <h2>Step 1: offer $8, target y = 1</h2>
 <p>[[set:{"w":0.1,"b":0,"x":8,"eta":0.1,"tab":"train"}|set w = 0.1, b = 0, offer $8]] then press <b>1 step on this x</b> in the Train tab (Figure E) to check each line.</p>
 <ol class="steps">
-<li><b>Forward:</b> \\( z = 0.1\\cdot 8 + 0 = 0.80 \\), so \\( p = \\sigma(0.80) = 0.690 \\). It leans toward the target (accept) but isn't sure.</li>
-<li><b>Error:</b> \\( p - y = 0.690 - 1 = -0.310 \\). Negative, so p should go up.</li>
-<li><b>Gradients:</b> \\( \\partial L / \\partial w = (p-y)\\,x = -0.310 \\times 8 = −2.48 \\) and \\( \\partial L / \\partial b = p - y = -0.310 \\).</li>
-<li><b>Update:</b> \\( w \\leftarrow 0.1 - 0.1 \\times (-2.48) = \\) <b>0.348</b> and \\( b \\leftarrow 0 - 0.1 \\times (-0.310) = \\) <b>0.031</b>.</li>
-<li><b>Check:</b> \\( p(\\$8) \\) went from 0.69 to 0.94.</li>
+<li><b>Forward:</b> \\( \\T{z}{z} = 0.1\\cdot 8 + 0 = 0.80 \\), so \\( \\T{p}{p} = \\T{sigmoid}{\\sigma}(0.80) = 0.690 \\). It leans toward the target (accept) but isn't sure.</li>
+<li><b>Error:</b> \\( \\T{error}{\\T{p}{p} - \\T{y}{y}} = 0.690 - 1 = -0.310 \\). Negative, so p should go up.</li>
+<li><b>Gradients:</b> \\( \\T{dldw}{\\T{partial}{\\partial} \\T{loss}{L} / \\T{partial}{\\partial} \\T{w}{w}} = (\\T{error}{\\T{p}{p}-\\T{y}{y}})\\,\\T{x}{x} = -0.310 \\times 8 = −2.48 \\) and \\( \\T{dldb}{\\T{partial}{\\partial} \\T{loss}{L} / \\T{partial}{\\partial} \\T{b}{b}} = \\T{error}{\\T{p}{p} - \\T{y}{y}} = -0.310 \\).</li>
+<li><b>Update:</b> \\( \\T{update}{\\T{w}{w} \\leftarrow 0.1 - 0.1 \\times (-2.48)} = \\) <b>0.348</b> and \\( \\T{update}{\\T{b}{b} \\leftarrow 0 - 0.1 \\times (-0.310)} = \\) <b>0.031</b>.</li>
+<li><b>Check:</b> \\( \\T{p}{p}(\\$8) \\) went from 0.69 to 0.94.</li>
 </ol>
 <p class="callout"><b>Watch out:</b> −2.48 is the gradient, not the new weight. The new weight is the old one minus η times the gradient: 0.348. The gradient only says which way to push and how hard; η scales the push.</p>
 
 <h2>Step 2: offer $2, target y = 0</h2>
 <p>[[set:{"x":2}|now offer $2]] (keep the new w and b) and press <b>1 step on this x</b> again.</p>
 <ol class="steps">
-<li>\\( z = 0.348\\cdot 2 + 0.031 = 0.727 \\), so \\( p = 0.674 \\): it leans accept, against its target (reject).</li>
-<li>Error: \\( p - y = +0.674 \\). Positive, so p should go down.</li>
-<li>\\( w \\leftarrow 0.348 - 0.1\\times(0.674\\times 2) = \\) <b>0.213</b> and \\( b \\leftarrow 0.031 - 0.1\\times 0.674 = \\) <b>−0.036</b>. The bias went negative on its own.</li>
-<li>\\( p(\\$2) \\) went from 0.674 to 0.60.</li>
+<li>\\( \\T{z}{z} = 0.348\\cdot 2 + 0.031 = 0.727 \\), so \\( \\T{p}{p} = 0.674 \\): it leans accept, against its target (reject).</li>
+<li>Error: \\( \\T{error}{\\T{p}{p} - \\T{y}{y}} = +0.674 \\). Positive, so p should go down.</li>
+<li>\\( \\T{update}{\\T{w}{w} \\leftarrow 0.348 - 0.1\\times(0.674\\times 2)} = \\) <b>0.213</b> and \\( \\T{update}{\\T{b}{b} \\leftarrow 0.031 - 0.1\\times 0.674} = \\) <b>−0.036</b>. The bias went negative on its own.</li>
+<li>\\( \\T{p}{p}(\\$2) \\) went from 0.674 to 0.60.</li>
 </ol>
 
 <h2>Why multiply by x?</h2>
-<p>z changes by x when w changes by 1, so \\( \\T{dzdw}{\\partial z/\\partial w} = x \\). A weight is blamed in proportion to the input it multiplied; an offer of $0 means w had no effect, so it gets no blame. A bias always adds 1:1 to z (\\( \\T{dzdb}{\\partial z/\\partial b} = 1 \\)), so its gradient is just the error.</p>
+<p>z changes by x when w changes by 1, so \\( \\T{dzdw}{\\T{partial}{\\partial} \\T{z}{z}/\\T{partial}{\\partial} \\T{w}{w}} = \\T{x}{x} \\). A weight is blamed in proportion to the input it multiplied; an offer of $0 means w had no effect, so it gets no blame. A bias always adds 1:1 to z (\\( \\T{dzdb}{\\T{partial}{\\partial} \\T{z}{z}/\\T{partial}{\\partial} \\T{b}{b}} = 1 \\)), so its gradient is just the error.</p>
 
 <h2>Backpropagation vs gradient descent</h2>
 <p>Every step does both:</p>
@@ -143,7 +143,7 @@
 <li>{{descent|Gradient descent}} <b>uses</b> them: it steps each parameter against its gradient.</li>
 </ul>
 <p>In a deep network, backpropagation is what does the heavy lifting: the chain runs back through every layer.</p>
-<p>Why the error comes out as exactly \\( p - y \\) needs one derivative of the {{loss}}. That's lesson 4.</p>
+<p>Why the error comes out as exactly \\( \\T{error}{\\T{p}{p} - \\T{y}{y}} \\) needs one derivative of the {{loss}}. That's lesson 4.</p>
 
 <h2>You wrote the labels</h2>
 <p>The neuron learns whatever the labels say. Your fair-split labels teach fairness. Reward it with the dollars it keeps instead, and the same arithmetic pushes it toward accepting everything, the equilibrium.</p>
@@ -158,9 +158,9 @@
       sliders: ['w', 'b', 'x', 'eta'],
       newTerms: ['epoch', 'convergence', 'overshoot', 'margin'],
       math: [
-        { tex: '\\begin{aligned}&\\text{for each } \\T{epoch}{\\text{epoch}}:\\\\ &\\quad \\text{for } x = 0, 1, \\dots, 10:\\\\ &\\qquad w \\leftarrow w - \\eta\\,(p-y)\\,x\\\\ &\\qquad b \\leftarrow b - \\eta\\,(p-y)\\end{aligned}', text: 'for each epoch: for x in 0..10: w -= eta*(p-y)*x; b -= eta*(p-y)', note: 'the whole loop' },
-        { tex: '\\bar L = \\dfrac{1}{11}\\sum_{x=0}^{10} L(x)', text: 'average loss over the 11 offers', note: 'one number per epoch' },
-        { tex: '\\T{margin}{x^{*}} = \\dfrac{4 + 5}{2} = 4.5', text: 'widest-margin boundary: halfway between $4 and $5', note: 'where it heads' },
+        { title: 'The training loop', tex: '\\begin{aligned}&\\text{for each } \\T{epoch}{\\text{epoch}}:\\\\ &\\quad \\text{for } \\T{x}{x} = 0, 1, \\dots, 10:\\\\ &\\qquad \\T{update}{\\T{w}{w} \\leftarrow \\T{w}{w} - \\T{eta}{\\eta}\\,(\\T{error}{\\T{p}{p}-\\T{y}{y}})\\,\\T{x}{x}}\\\\ &\\qquad \\T{update}{\\T{b}{b} \\leftarrow \\T{b}{b} - \\T{eta}{\\eta}\\,(\\T{error}{\\T{p}{p}-\\T{y}{y}})}\\end{aligned}', text: 'for each epoch: for x in 0..10: w -= eta*(p-y)*x; b -= eta*(p-y)', note: '' },
+        { title: 'Average loss', tex: '\\T{loss}{\\bar L = \\dfrac{1}{11}\\sum_{\\T{x}{x}=0}^{10} L(\\T{x}{x})}', text: 'average loss over the 11 offers', note: 'one number per epoch' },
+        { title: 'Widest-margin boundary', tex: '\\T{margin}{x^{*}} = \\dfrac{4 + 5}{2} = 4.5', text: 'widest-margin boundary: halfway between $4 and $5', note: 'where it heads' },
       ],
       reading: `
 <h2>From one step to a loop</h2>
