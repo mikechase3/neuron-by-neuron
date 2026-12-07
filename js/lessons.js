@@ -508,6 +508,35 @@
 <p class="callout"><b>In one sentence:</b> Equal subtraction leaves {{sensitivity}} alone while boosting unreadable replies, whereas unequal counts let {{frequency_penalty}} tilt {{level}} against the more-repeated word.</p>
 `,
     },
+
+    {
+      id: 13,
+      mode: 'sampling',
+      widget: 'unreadable',
+      title: 'Unreadable replies and the rejection rate',
+      start: { x: 1, unr1: 40, unr5: 0 },
+      sliders: ['x', 'unr1', 'unr5'],
+      newTerms: ['rejection_rate', 'missing_range'],
+      math: [
+        { title: 'Observed rejection rate', tex: '\\T{rejection_rate}{\\text{reject rate}} = \\dfrac{\\text{reject}}{\\text{accept} + \\text{reject}}', text: 'reject rate = reject / (accept + reject)', note: 'Unreadable replies drop out of both top and bottom.' },
+        { title: 'True-rate bounds across all N replies', tex: '\\dfrac{\\text{reject}}{N} \\le \\text{true rate} \\le \\dfrac{\\text{reject} + \\T{unreadable}{\\text{unreadable}}}{N}', text: 'reject / N <= true rate <= (reject + unreadable) / N', note: 'Worked case (12 reject, 48 accept, 40 unreadable): observed 20.0%, true bounds 12% to 52%.' },
+      ],
+      reading: `
+<h2>What gets left out of the denominator</h2>
+<p>Suppose a poll asks 100 voters, 40 refuse to answer, 12 say no, and 48 say yes. Counting only the 60 answers gives 12 / 60 = <b>20.0%</b>. If those 40 missing answers had come in, the true share across all 100 could be anywhere from <b>12%</b> (all 40 were yes) to <b>52%</b> (all 40 were no). That band is the {{missing_range}}.</p>
+<p>The {{rejection_rate}} only counts {{readable|readable replies}}. Whenever {{unreadable|unreadable replies}} rise, observed numbers can mislead.</p>
+
+<h2>How unreadable replies can fake a sensitivity drop</h2>
+<p>Suppose at $1 the model would reject 80 of 100 and at $5 reject 40 of 100: true gap <b>40.0</b> points. Now suppose 40 of the $1 rejections turn unreadable while nothing changes at $5. At $1 you see 40 rejects out of 60 readable = <b>66.7%</b>, so the measured gap reads 66.7% − 40.0% = <b>26.7</b> points even though the model's leanings never changed. (This is possible whenever unreadable replies hit one offer harder than another; it does not always happen.)</p>
+
+<h2>Try these</h2>
+<ol class="steps">
+<li>Click [[set:{"unr1":0,"unr5":0}|0 unreadable at both offers]]. <b>What is the baseline gap?</b> 80.0% − 40.0% = 40.0 points.</li>
+<li>Click [[set:{"unr1":40,"unr5":0}|40 $1 rejects become unreadable]]. <b>Why did sensitivity drop to 26.7 points without changing any weight?</b> Losing 40 rejects from $1 shrinks the denominator to 60, pulling observed $1 reject share down to 66.7%.</li>
+</ol>
+<p class="callout"><b>In one sentence:</b> Dropping {{unreadable|unreadable replies}} widens the {{missing_range}} and can shift both observed {{level}} and measured {{sensitivity}} even when the model's real preferences did not move.</p>
+`,
+    },
   ];
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { LESSONS };

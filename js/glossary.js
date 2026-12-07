@@ -72,6 +72,8 @@
     score_shift: { aka: 'logit offset, +4 shift', label: 'base score shift', lesson: 11, def: 'Adding +4 to every score before penalties. By lesson 4, adding a constant changes no softmax probability until repeat_penalty divides positive scores instead of multiplying negative ones.' },
     presence_penalty: { aka: 'alpha_p, presence', kind: 'symbol', sym: 'α_p', name: 'presence_penalty', label: 'presence_penalty (α_p)', lesson: 12, def: 'Subtract α_p once from any token that appeared at least once in the repeat_last_n window (0 = off). Applied after repeat_penalty.' },
     frequency_penalty: { aka: 'alpha_f, frequency', kind: 'symbol', sym: 'α_f', name: 'frequency_penalty', label: 'frequency_penalty (α_f)', lesson: 12, def: 'Subtract α_f times the number of times a token appeared in the repeat_last_n window (0 = off). Applied after repeat_penalty.' },
+    rejection_rate: { aka: 'reject among readable', label: 'rejection rate', lesson: 13, def: 'Reject replies divided by readable replies (reject + accept). Unreadable replies are left out of the denominator.' },
+    missing_range: { aka: 'unreadable bounds, true range', label: 'true-rate bounds', lesson: 13, def: 'The widest range the true rejection share could take if every unreadable reply had been readable: from (reject / total) to ((reject + unreadable) / total).' },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = { GLOSSARY };
   else root.GLOSSARY = GLOSSARY;
