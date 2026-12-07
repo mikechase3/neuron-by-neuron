@@ -28,7 +28,7 @@
   function mathRow(m) {
     return `<div class="mathrow">${m.title ? `<div class="mtitle">${R.esc(m.title)}</div>` : ''}${R.tex(m.tex, true)}` +
       (m.note ? `<div class="note">${R.esc(m.note)}</div>` : '') +
-      `<details><summary>plain text</summary><pre>${R.esc(m.text)}</pre></details></div>`;
+      `<details class="dbg plaintext"><summary>plain text</summary><pre>${R.esc(m.text)}</pre></details></div>`;
   }
 
   // Author checks, shown in debug mode: ids the lesson uses that the glossary does not define.

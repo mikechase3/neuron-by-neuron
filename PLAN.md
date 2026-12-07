@@ -38,10 +38,10 @@ training, the loop as code, the loss, and a hidden layer.
   marked; hovering shows a callout with its definition and the lesson it was introduced in. One glossary
   file is the single source; a glossary drawer lists everything.
 - **Math:** KaTeX from a CDN (pinned version), so ∂L/∂w renders as a fraction. Every formula keeps a
-  plain-text twin in a collapsible.
+  plain-text twin in a collapsible, shown only in debug mode.
 - **Train tab:** label rule y = 1 if x ≥ 5, learning rate η, buttons for 1 step on this x, 1 epoch,
   100 epochs, and "start from w = 0.1, b = 0". The last step's arithmetic is shown in KaTeX, text
-  version collapsible. Loss and epoch counters.
+  version collapsible (debug mode only). Loss and epoch counters.
 - **Code tab (lesson 3):** the training loop as about 12 lines of Python. A stepper highlights the
   current line and shows a variables table (epoch, x, y, z, p, error, grad_w, grad_b, w, b), with
   controls: step one line, finish this example, finish this epoch, run 100 epochs, pause, and a speed

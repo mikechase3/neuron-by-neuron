@@ -224,7 +224,7 @@
         `p($${s.x}): ${R.fmt(s.p, 3)} -> ${R.fmt(s.pNew, 3)}`,
       ];
       last = `<div class="lastmath">${R.tex('\\begin{aligned}' + lines.join('\\\\') + '\\end{aligned}', true)}</div>
-        <details><summary>plain-text version</summary><pre>${plain.join('\n')}</pre></details>`;
+        <details class="dbg plaintext"><summary>plain-text version</summary><pre>${plain.join('\n')}</pre></details>`;
     }
     el.innerHTML = `
       <div class="trainbar"><span><span class="t" data-term="label">label rule</span>: ${R.tex('y = 1 \\text{ if } x \\ge 5 \\text{ else } 0')}</span>

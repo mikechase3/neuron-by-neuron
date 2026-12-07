@@ -23,7 +23,9 @@
     q('#debug-toggle').click();
     check('debug toggle shows the readout and R/M handles', document.body.classList.contains('debug') && vis('#dbg') && /lesson 1/.test(q('#dbg').textContent), q('#dbg').textContent.slice(0, 80));
     check('debug lint finds no undefined term ids in lesson 1', /defined/.test(q('#dbg').textContent) && !/UNDEFINED/.test(q('#dbg').textContent), q('#dbg').textContent);
+    check('plain-text twins of the math show in debug mode', vis('#math details.plaintext'), 'hidden');
     q('#debug-toggle').click();
+    check('plain-text twins are hidden when debug is off', !!q('#math details.plaintext') && !vis('#math details.plaintext'), 'visible');
     check('debug toggle turns it off again', !document.body.classList.contains('debug') && !vis('#dbg'), 'still on');
     check('lesson 1 math has a hoverable P(reject)', !!q('#math [data-term="preject"]'), 'missing');
     check('lab arithmetic has hoverable z', !!q('#arith [data-term="z"]'), 'missing');

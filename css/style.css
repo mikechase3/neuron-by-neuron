@@ -42,7 +42,10 @@ code, pre, .mono { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace
 .reading h2 { font-size: 16px; margin: 18px 0 6px; color: var(--acc); }
 .reading p { margin: 6px 0; }
 .reading pre { background: var(--soft); padding: 8px; border-radius: 6px; font-size: 13px; overflow-x: auto; }
-.reading table.work { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 14px; }
+.reading table.work { border-collapse: collapse; width: 100%; margin: 10px 0 20px; font-size: 14px; border: 2px solid var(--mut); }
+.reading table.work tr:first-child th { background: var(--soft); border-bottom: 2px solid var(--mut); }
+/* a line with a built-up fraction needs room above and below, or it runs into its neighbours */
+.reading p:has(.katex), .reading li:has(.katex) { line-height: 1.95; }
 .reading table.work td, .reading table.work th { border-bottom: 1px solid var(--line); padding: 3px 6px; vertical-align: top; text-align: left; }
 .reading table.work th.n, .reading table.work td.n { text-align: right; }
 .reading ol.steps li { margin: 4px 0; }
@@ -152,6 +155,7 @@ details.algebra .mathrow:last-child { border-bottom: none; }
 /* debug mode: author handles and readouts, off by default */
 .dbg { display: none; }
 body.debug .dbg { display: block; }
+/* the plain-text twin of each formula is an author aid: debug mode only (KaTeX still carries its own MathML for screen readers) */
 .dbgtoggle { font-size: 12px; color: var(--mut); display: inline-flex; gap: 4px; align-items: center; cursor: pointer; }
 body.debug .dbgtoggle { color: var(--acc2); font-weight: 600; }
 body.debug #dbg { border-color: var(--acc2); color: var(--fg); }

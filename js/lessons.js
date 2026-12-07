@@ -55,8 +55,9 @@
 <li><b>b slides that line left or right.</b> A more negative b pushes it right (a bigger offer is needed before the neuron leans accept); a less negative b pulls it left.</li>
 <li><b>w sets how steep the curve is</b> where it crosses: the bigger w is, the sharper the switch from reject to accept.</li>
 </ul>
-<p>Try these and watch Figure D:</p>
-<p>[[set:{"w":0.5,"b":0}|no bias: b = 0]] stuck switching at $0. [[set:{"w":0,"b":-2}|no weight: w = 0]] a flat line; the offer has no effect.</p>
+<p>Try these two and watch Figure D.</p>
+<p>First, observe what happens with [[set:{"w":0.5,"b":0}|no bias: b = 0]]. The 50/50 point is \\( -b/w = 0 \\), so the curve crosses 50% at $0 and every offer above $0 is already past it. The neuron is stuck switching at $0: it accepts any offer, even $1 (\\( z = 0.5 \\cdot 1 = 0.5 \\), so \\( p = 0.62 \\)). Only b can move the switch point away from $0.</p>
+<p>Second, observe what happens with [[set:{"w":0,"b":-2}|no weight: w = 0]]. Now \\( z = 0 \\cdot x + b = b \\) for every offer, so the offer never reaches the answer, and the curve is a flat line at \\( \\sigma(-2) = 0.12 \\). The neuron ignores the offer entirely. There is no 50/50 point to find, because \\( -b/w \\) would divide by zero.</p>
 
 <h2>Many right answers</h2>
 <p>To accept $5 or more, any \\( w > 0 \\) with \\( -b/w \\) between 4 and 5 (the dotted line between $4 and $5 in Figure D) works. There are infinitely many correct pairs, and training finds one of them.</p>

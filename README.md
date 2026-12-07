@@ -2,7 +2,7 @@
 
 Interactive lessons on how a neural network learns, starting from a single neuron that plays the
 responder in the Ultimatum Game. Each lesson has three columns: a reading, a lab you can drag and
-step through, and the lesson's math (rendered with KaTeX, with a plain-text version of every formula).
+step through, and the lesson's math (rendered with KaTeX; debug mode adds a plain-text version of each formula).
 Every term and symbol shows its definition when you hover it.
 
 The lab panels are lettered so the page can be talked about: **Figure A** the neuron, **B** the
