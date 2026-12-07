@@ -379,6 +379,38 @@
 <p class="callout"><b>In one sentence:</b> {{topp|top-p}} and {{minp|min-p}} move in opposite directions as they rise, and whenever a tail filter cuts the minority answer at one offer more than another it changes both {{level}} and {{sensitivity}}.</p>
 `,
     },
+
+    {
+      id: 9,
+      mode: 'sampling',
+      widget: 'bars',
+      title: 'The order of the steps',
+      start: { w: 0.5, b: -2, x: 8, T: 2, topP: 0.8, order: 'temp-last' },
+      sliders: ['x', 'T', 'topP'],
+      switches: ['order'],
+      newTerms: ['step_order'],
+      math: [
+        { title: 'llama.cpp default order', tex: '\\text{penalties} \\to \\T{topk}{\\text{top-}k} \\to \\T{topp}{\\text{top-}p} \\to \\T{minp}{\\text{min-}p} \\to \\T{temperature}{\\text{temperature last}}', text: 'penalties -> top-k -> top-p -> min-p -> temperature', note: 'Filters see the raw (T = 1) shares first; temperature acts last on whatever survived.' },
+        { title: 'Temperature-first order', tex: '\\T{temperature}{\\text{temperature first}} \\to \\T{topp}{\\text{top-}p} \\to \\T{minp}{\\text{min-}p}', text: 'temperature -> top-p -> min-p', note: 'High temperature flattens the shares before the filter measures them, so more words survive.' },
+      ],
+      reading: `
+<h2>Does temperature go before or after the filters?</h2>
+<p>Think of a kitchen sieve and a blender. If you sieve out the small berries first, blending what is left cannot bring them back. Model runners disagree on {{step_order}}: llama.cpp runs penalties, {{topk|top-k}}, {{topp|top-p}}, {{minp|min-p}}, and <b>temperature last</b>. Other runners apply temperature <b>first</b>, before the filters.</p>
+<p>At $8 with \\(\\T{topp}{\\text{top-}p} = 0.8\\) and \\(\\T{temperature}{T} = 2\\):</p>
+<table class="work">
+<tr><th>order</th><th class="n">accept</th><th class="n">reject</th><th class="n">maybe</th><th class="n">well</th></tr>
+<tr><td>temperature last (llama.cpp)</td><td class="n">100.0%</td><td class="n">cut</td><td class="n">cut</td><td class="n">cut</td></tr>
+<tr><td>temperature first</td><td class="n">62.9%</td><td class="n">23.1%</td><td class="n">14.0%</td><td class="n">cut</td></tr>
+</table>
+
+<h2>Try these</h2>
+<ol class="steps">
+<li>Click [[set:{"x":8,"T":2,"topP":0.8,"order":"temp-last"}|temperature last]] in Figure B. <b>Why is accept 100% even with T = 2?</b> At T = 1, accept alone is 83.1% and clears 80%, so top-p cuts the other three words before temperature runs. Temperature cannot bring back a word that was already removed.</li>
+<li>Switch to [[set:{"x":8,"T":2,"topP":0.8,"order":"temp-first"}|temperature first]]. <b>Why do reject (23.1%) and maybe (14.0%) survive now?</b> T = 2 flattens accept down to 57.9% first, so the bucket has to keep reject and maybe to reach 80%.</li>
+</ol>
+<p class="callout"><b>In one sentence:</b> Temperature can only reshape the words the filters leave behind, so changing {{step_order}} with the exact same knob numbers changes {{level}}, unreadable shares, and {{sensitivity}}.</p>
+`,
+    },
   ];
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { LESSONS };
