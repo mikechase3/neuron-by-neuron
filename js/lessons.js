@@ -274,6 +274,40 @@
 <p class="callout"><b>In one sentence:</b> Raising {{temperature|temperature T}} shifts {{level}} away from whichever word was ahead (raising reject when it is the underdog) and always lowers {{sensitivity}} by shrinking score gaps.</p>
 `,
     },
+
+    {
+      id: 6,
+      mode: 'sampling',
+      widget: 'bars',
+      title: 'The tail, and top-k',
+      start: { w: 0.5, b: -2, x: 8, T: 1, topK: 2 },
+      sliders: ['x', 'topK'],
+      newTerms: ['tail', 'topk'],
+      math: [
+        { title: 'Rescaling after a filter', tex: '\\tilde{p}_i = \\dfrac{\\T{p}{p_i}}{\\sum_{j \\in \\text{kept}} \\T{p}{p_j}}', text: 'p_tilde_i = p_i / sum_{j in kept} p_j', note: 'Crossed-out words get 0%; the kept words keep their exact ratio and sum to 100%.' },
+      ],
+      reading: `
+<h2>Trimming the tail</h2>
+<p>Real language models score tens of thousands of words, most with tiny chances. Those low-probability leftovers are {{tail}}. Think of a short-list on a menu: instead of letting oddball items stay on the die, you cross out everything below the top \\(\\T{topk}{k}\\) choices and rescale what remains to 100%.</p>
+<p>{{topk|top-k}} keeps the \\(\\T{topk}{k}\\) highest-scoring words (\\(k = 0\\) turns the filter off). At $8 with \\(\\T{temperature}{T} = 1\\):</p>
+<table class="work">
+<tr><th>filter</th><th class="n">accept</th><th class="n">reject</th><th class="n">maybe</th><th class="n">well</th></tr>
+<tr><td>none</td><td class="n">83.1%</td><td class="n">11.2%</td><td class="n">4.1%</td><td class="n">1.5%</td></tr>
+<tr><td>top-k 2</td><td class="n">88.1%</td><td class="n">11.9%</td><td class="n">cut</td><td class="n">cut</td></tr>
+</table>
+
+<h2>Why k = 2 or higher often changes nothing between accept and reject</h2>
+<p>Rescaling divides both kept probabilities by the same total (\\(0.831 + 0.112 = 0.943\\)), so their ratio stays \\(88.1 / 11.9 = 83.1 / 11.2\\). Because there are only two readable answers, any \\(k \\ge 2\\) keeps both accept and reject in the exact same ratio.</p>
+
+<h2>Try these</h2>
+<ol class="steps">
+<li>Click [[set:{"x":8,"topK":0}|top-k = 0 (off)]] then [[set:{"x":8,"topK":2}|top-k = 2]]. <b>Did reject among readable replies move?</b> No: both stay at 11.9%, because cutting "maybe" and "well" only removes unreadable replies.</li>
+<li>Now drag top-k to [[set:{"x":8,"topK":1}|top-k = 1]]. <b>What happens at k = 1?</b> Only the single favourite survives (100% accept at $8, 100% reject at $1), which wipes out the minority answer.</li>
+</ol>
+<p class="small">Source: Fan et al., 2018 (top-k sampling).</p>
+<p class="callout"><b>In one sentence:</b> {{topk|top-k}} cuts {{tail}} beyond the top k words, which lowers unreadable replies for k &ge; 2 while leaving {{level}} (among readable replies) and {{sensitivity}} unchanged unless k = 1.</p>
+`,
+    },
   ];
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { LESSONS };

@@ -61,6 +61,8 @@
     level: { label: 'Level', lesson: 4, def: 'How often the model answers "reject" overall (its reject share among readable replies).' },
     sensitivity: { label: 'Sensitivity', lesson: 4, def: 'How strongly the model responds to unfairness: the reject share at $1 minus the reject share at $5, in percentage points.' },
     temperature: { aka: 'temp, T', kind: 'symbol', sym: 'T', name: 'temperature', label: 'temperature T', lesson: 5, def: 'Divides every score z_i before softmax: z_i / T. Below 1 sharpens the favourite; above 1 flattens the weighted die toward less likely words. T = 0 is greedy.' },
+    tail: { label: 'the tail', lesson: 6, def: 'All the low-probability words trailing behind the top choices: here, unreadable words like "maybe" and "well".' },
+    topk: { aka: 'top_k, top-k', kind: 'symbol', sym: 'k', name: 'top-k cutoff', label: 'top-k (k)', lesson: 6, def: 'Keep only the k highest-scoring words (0 = off), cross out the rest, and rescale the kept probabilities to sum to 100%. Fan et al., 2018.' },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = { GLOSSARY };
   else root.GLOSSARY = GLOSSARY;
