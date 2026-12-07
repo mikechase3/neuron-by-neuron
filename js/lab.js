@@ -60,7 +60,7 @@
       <g style="color:var(--mut)" stroke="currentColor" fill="none" stroke-width="1.5">
         <circle cx="60" cy="70" r="34"/><rect x="225" y="18" width="200" height="104" rx="8"/>
         <line x1="94" y1="70" x2="223" y2="70" marker-end="url(#ar)"/><line x1="325" y1="160" x2="325" y2="124" marker-end="url(#ar)"/>
-        <g data-tip="${tip}"><line x1="425" y1="70" x2="543" y2="70" marker-end="url(#ar)"/><rect x="545" y="38" width="200" height="64" rx="8"/></g></g>
+        <g data-tip="${tip}"><line x1="425" y1="70" x2="543" y2="70" marker-end="url(#ar)"/><rect x="545" y="38" width="200" height="64" rx="8" pointer-events="all"/></g></g>
       <text x="60" y="66" text-anchor="middle" font-size="16" class="fm" data-term="x">x</text>
       <text x="60" y="86" text-anchor="middle" font-size="13" class="val">$${state.x}</text>
       <text x="60" y="120" text-anchor="middle" font-size="11" data-term="input">INPUT (offer)</text>

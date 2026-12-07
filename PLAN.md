@@ -24,7 +24,7 @@ training, the loop as code, the loss, and a hidden layer.
 ```
 
 - **Figures (added 2026-12-06):** each lab panel has a letter in its title: A the neuron, B activation
-  function, C controls, D output for every offer, E tabs. The reading names them ("Figure D").
+  function, C controls, D output for every offer, then the tabbed panel: Table A, Figure E (Train), Listing A (Code). The reading names them ("Figure D").
   Figure C groups its sliders as Parameters (trained: w, b), Input (x) and Training setting
   (hyperparameter: η); a slider shows only in the lesson that teaches it (`sliders` in `lessons.js`).
 - **Right column:** the math list keeps a lesson's rules (`group: 'rules'`, tagged `branch: 'algebra'` or

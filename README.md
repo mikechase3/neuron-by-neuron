@@ -7,7 +7,7 @@ Every term and symbol shows its definition when you hover it.
 
 The lab panels are lettered so the page can be talked about: **Figure A** the neuron, **B** the
 activation function, **C** the controls (w, b, x, and η from lesson 2), **D** the output curve,
-**E** the Table / Train / Code tabs. A control appears in the lesson that teaches it. The right column
+**Table A / Figure E / Listing A** the tabbed panel (the Table, Train and Code views). A control appears in the lesson that teaches it. The right column
 lists the lesson's new symbols (variables) apart from its new terms (A to Z), and keeps the lesson's
 math rules (each tagged algebra or calculus) in a collapsed "Math rules used here" box. The **debug** checkbox in the header (author view,
 remembered in the browser) adds the live numbers, a term-id check, term ids in hover callouts, and
