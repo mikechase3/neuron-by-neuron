@@ -12,7 +12,7 @@
     { v: '--soft', name: 'Soft tint', use: 'The chosen activation tile, code background, table header, the rules box.' },
     { v: '--hl', name: 'Highlight', use: 'The current row of a table, the current line of code, the watch-out box.' },
     { v: '--acc', name: 'Interface blue', use: 'The app talking: headings, buttons, hover underlines, figure labels, slider fill. Never a variable, never data.' },
-    { v: '--acc2', name: 'Orange', use: 'The current offer: the dot on the curve.' },
+    { v: '--acc2', name: 'Orange', use: 'The current offer: the dot on the curve. Debug mode (author view) also uses it for its handles.' },
     { v: '--ref', name: 'Purple', use: 'The decision boundary: the dotted vertical line.' },
     { v: '--out', name: 'Teal', use: 'The neuron\'s output: the curve, its offer dots, the activation sketches.' },
     { v: '--ok', name: 'Green', use: 'The word "accept".' },

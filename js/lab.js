@@ -138,13 +138,15 @@
     }
   }
 
+  const usd = (v) => (v < 0 ? '−' : '') + '$' + R.fmt(Math.abs(v));
   // Figure C keeps one line: the verdict and where the decision boundary is. The arithmetic is in Figure A.
   function arith() {
     const { a } = out(state.x), A = actOf();
     const verdict = accepts(a) ? `<b class="ok">accept</b>` : `<b class="bad">reject</b>`;
     const ff = state.act === 'sigmoid' || state.act === 'tanh' ? N.fiftyFifty(state.w, state.b) : null;
+    const off = ff !== null && (ff < 0 || ff > 10) ? ', off the chart' : '';
     $('arith').innerHTML = `<div>${verdict} <span class="small">(accept if ${A.probability ? 'p' : 'a'} ≥ ${A.threshold})</span>` +
-      (ff !== null ? ` <span class="small"> · <span class="t" data-term="fifty">decision boundary</span>: x = −b/w = $${R.fmt(ff)}</span>` : state.w === 0 ? ' <span class="small">· w = 0: the offer has no effect</span>' : '') + '</div>';
+      (ff !== null ? ` <span class="small"> · <span class="t" data-term="fifty">decision boundary</span>: x = −b/w = ${usd(ff)}${off}</span>` : state.w === 0 ? ' <span class="small">· w = 0: the offer has no effect</span>' : '') + '</div>';
   }
 
   // ---------- curve ----------
@@ -162,12 +164,13 @@
     let ticks = ''; for (let o = 0; o <= 10; o += 1) ticks += `<line x1="${X(o)}" y1="${B}" x2="${X(o)}" y2="${B + 4}" stroke="var(--mut)"/>` + (o % 2 === 0 ? `<text x="${X(o)}" y="${B + 16}" font-size="11" text-anchor="middle">$${o}</text>` : '');
     const yt = [lo, A.threshold, hi].map((v) => `<text x="${L - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end">${R.fmt(v, Math.abs(v) < 10 ? 2 : 0)}</text>`).join('');
     const ff = N.fiftyFifty(state.w, state.b);
-    const ffOn = state.act === 'sigmoid' && ff !== null && ff >= 0 && ff <= 10;
+    const hasBoundary = state.act === 'sigmoid' || state.act === 'tanh';
+    const ffOn = hasBoundary && ff !== null && ff >= 0 && ff <= 10;
     // Label the dotted line where the curve is not: lower right of a line in the left half, upper left otherwise.
     const ffLeft = ffOn && X(ff) > 220;
     const ffLine = ffOn ? `<line x1="${X(ff)}" y1="${T}" x2="${X(ff)}" y2="${B}" stroke="var(--ref)" stroke-width="2" stroke-dasharray="2 4"/>` +
-      `<text x="${X(ff) + (ffLeft ? -5 : 5)}" y="${ffLeft ? T + 10 : B - 6}" font-size="10" text-anchor="${ffLeft ? 'end' : 'start'}" style="fill:var(--ref)" data-term="fifty">decision boundary $${R.fmt(ff)}</text>` : '';
-    const ylab = A.probability ? 'P(accept) = σ(z)' : `a(z) = ${A.name}, not a probability`;
+      `<text x="${X(ff) + (ffLeft ? -5 : 5)}" y="${ffLeft ? T + 10 : B - 6}" font-size="10" text-anchor="${ffLeft ? 'end' : 'start'}" style="fill:var(--ref)" data-term="fifty">decision boundary ${usd(ff)}</text>` : '';
+    const ylab = A.probability ? 'P(accept) = σ(z)' : state.act === 'linear' ? 'a(z) = z, not a probability' : `a(z) = ${A.name}, not a probability`;
     const cur = out(state.x).a;
     $('curve').innerHTML = `
       <line x1="${L}" y1="${B}" x2="${Rr}" y2="${B}" stroke="var(--line)"/><line x1="${L}" y1="${T}" x2="${L}" y2="${B}" stroke="var(--line)"/>
@@ -179,7 +182,7 @@
       <text x="${(L + Rr) / 2}" y="${B + 36}" font-size="12" text-anchor="middle" data-term="x">Offer to the responder ($ of a $10 pot)</text>
       <text x="12" y="${(T + B) / 2}" font-size="12" text-anchor="middle" transform="rotate(-90 12 ${(T + B) / 2})" data-term="${A.probability ? 'p' : 'activation'}">${ylab}</text>`;
     // The legend names every mark on the plot; the long definitions are on hover (glossary), so the plot stays clear.
-    const bnd = state.act !== 'sigmoid' ? '' : ff === null ? 'none (w = 0)' : ffOn ? `$${R.fmt(ff)}` : `$${R.fmt(ff)}, off the chart`;
+    const bnd = !hasBoundary ? '' : ff === null ? 'none (w = 0)' : ffOn ? usd(ff) : `${usd(ff)}, off the chart`;
     $('curve-key').innerHTML = `<span><i class="kdot"></i> current offer ($${state.x})</span>` +
       (bnd ? `<span><i class="kdash"></i> <span class="t" data-term="fifty">decision boundary</span> (${bnd})</span>` : '') +
       `<span><i class="kthr"></i> <span class="t" data-term="threshold">decision threshold</span> (accept if ${A.probability ? 'p' : 'a'} ≥ ${A.threshold})</span>` +

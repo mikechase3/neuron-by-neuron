@@ -32,8 +32,14 @@ check('lesson 1 never mentions eta, gradient or backpropagation as a new term', 
 const fs = require('fs');
 const { TOKENS } = require('../js/styleguide.js');
 const css = fs.readFileSync(__dirname + '/../css/style.css', 'utf8');
-const rootBlock = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')));
-const defined = [...rootBlock.matchAll(/(--[a-z0-9]+):/g)].map((m) => m[1]);
+// Every colour variable in every theme block (light, the dark media query, the forced dark): hyphens allowed.
+const blockRe = /(:root[^{]*)\{([^}]*)\}/g;
+const blocks = [...css.matchAll(blockRe)].map((m) => ({ sel: m[1].trim(), vars: Object.fromEntries([...m[2].matchAll(/(--[a-z0-9-]+):\s*([^;]+?)\s*(?:;|$)/g)].map((v) => [v[1], v[2]])) }));
+const defined = [...new Set(blocks.flatMap((b) => Object.keys(b.vars)))];
+check('three theme blocks found (light, dark by system, dark chosen)', blocks.length === 3, blocks.map((b) => b.sel).join(' | '));
+check('every theme block defines the same colour variables', blocks.every((b) => Object.keys(b.vars).sort().join() === defined.slice().sort().join()), blocks.map((b) => Object.keys(b.vars).length).join(','));
+check('the two dark blocks have identical values (they are duplicated in the stylesheet)', JSON.stringify(blocks[1].vars) === JSON.stringify(blocks[2].vars), 'dark blocks differ');
+check('no hard-coded colour outside the theme blocks', !/#[0-9a-fA-F]{3,8}\b/.test(css.replace(blockRe, '')), (css.replace(blockRe, '').match(/#[0-9a-fA-F]{3,8}\b/g) || []).join(','));
 const listed = TOKENS.map((t) => t.v);
 check('style guide lists every colour variable in the stylesheet', defined.every((v) => listed.includes(v)), defined.filter((v) => !listed.includes(v)).join(','));
 check('style guide lists no colour the stylesheet lacks', listed.every((v) => defined.includes(v)), listed.filter((v) => !defined.includes(v)).join(','));

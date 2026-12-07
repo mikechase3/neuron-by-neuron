@@ -59,7 +59,6 @@
     location.hash = '#/2'; root.dispatchEvent(new HashChangeEvent('hashchange'));
     check('lesson 2 shows the learning-rate slider with its heading', vis('#sli-eta') && [...document.querySelectorAll('.sgroup')].some((h) => !h.hidden && /hyperparameter/.test(h.textContent)), 'hidden');
     check('lesson 2 new terms include symbols eta and y', ['η', 'y'].every((c) => [...document.querySelectorAll('#newterms .sym')].some((e) => e.textContent === c)), 'missing');
-    check('Train tab is called Figure E, Code tab Listing A', (() => { const t = () => q('.tabbar .figtag').textContent; return t() === 'Figure E'; })(), q('.tabbar .figtag').textContent);
     check('lesson 2 starts at w = 0.1, b = 0, x = 8', S.w === 0.1 && S.b === 0 && S.x === 8, [S.w, S.b, S.x]);
     click(q('[data-train="step"]'));
     check('one step on $8 gives w = 0.348', near(S.w, 0.348), S.w);
@@ -99,6 +98,12 @@
     check('loss chart drawn', !!q('#code-loss svg'), 'none');
   } catch (e) { out.push('FAIL exception: ' + e.message); }
   const pre = document.createElement('pre'); pre.id = 'selftest';
+    check('the tabbed panel is named by what it shows: Table A, Figure E (Train), Listing A (Code)', (() => {
+      const tag = () => q('#tabbar .figtag').textContent, seen = {}, keep = { tabs: S.tabs.slice(), tab: S.tab };
+      for (const tab of ['table', 'train', 'code']) { root.Lab.set({ tabs: ['table', 'train', 'code'], tab }); seen[tab] = tag(); }
+      root.Lab.set(keep);
+      return seen.table === 'Table A' && seen.train === 'Figure E' && seen.code === 'Listing A';
+    })(), q('#tabbar .figtag').textContent);
   pre.textContent = out.join('\n') + '\n' + (out.some((l) => l.startsWith('FAIL')) ? 'SELFTEST FAILED' : 'SELFTEST PASSED');
   document.body.appendChild(pre);
 })(window);

@@ -2,7 +2,7 @@
 //   {{id}} or {{id|text}}      a term with a hover definition (ids in glossary.js)
 //   \( ... \)  and  \[ ... \]  inline and display math (KaTeX). \T{id}{tex} makes math hoverable.
 //   [[set:{json}|button text]]  a button that sets the lab (w, b, x, act, eta, tab)
-// Figures in the lab are lettered: A the neuron, B activation function, C controls, D output curve, E tabs.
+// Figures in the lab are lettered: A the neuron, B activation function, C controls, D output curve, then the tabbed panel (Table A, Figure E, Listing A).
 // sliders: which sliders this lesson shows (a slider appears in the lesson that teaches it).
 // math rows with group: 'rules' go in the collapsed "Math rules used here" box; branch: 'algebra' or 'calculus' tags each one.
 // Dollar signs are plain text (no $...$ math), so offers like $8 are safe.
@@ -33,7 +33,7 @@
 <p>The game-theory answer is to accept any offer above $0, because something beats nothing (the {{equilibrium|subgame-perfect equilibrium}}). People don't play that way: they reject lowball offers, a pattern called {{fairness|inequity aversion}}.</p>
 
 <h2>The smallest network: one neuron</h2>
-<p><b>Figure A</b> (top of the middle column) shows it: one {{input}} node, one output node, and one arrow between them. Every arrow is a {{w|weight}}.</p>
+<p><b>Figure A</b> (top of the middle column) shows it: one {{input}} node, one output node, and one arrow between them that carries the {{w|weight}}, plus a second small arrow from below that carries the {{b|bias}}.</p>
 <p>The neuron takes the {{z|weighted sum}} \\( \\T{z}{z} = \\T{w}{w}\\cdot \\T{x}{x} + \\T{b}{b} \\), then squashes it with the {{sigmoid}}, its {{activation}}. Out comes \\( \\T{p}{p} \\), the probability that it accepts.</p>
 <p>Only \\(w\\) and \\(b\\) can change. They are the {{parameters}}; before training they start as small random numbers ({{init}}).</p>
 
@@ -52,7 +52,7 @@
 <h2>What w and b each do</h2>
 <p><b>Figure D</b> plots the neuron's answer for every offer. Where the curve crosses 50% the neuron is undecided: that offer is the {{fifty}}, the dotted vertical line, and it sits where z = 0, at \\( x = -b/w \\). With \\( w = 0.5,\\ b = -2 \\) it is \\( 2/0.5 = 4 \\), so $4.</p>
 <ul>
-<li><b>b slides that line left or right.</b> A more negative b pushes it right (a bigger offer is needed before the neuron leans accept); a less negative b pulls it left.</li>
+<li><b>b slides that line left or right.</b> With a positive w, a more negative b pushes it right (a bigger offer is needed before the neuron leans accept) and a less negative b pulls it left.</li>
 <li><b>w sets how steep the curve is</b> where it crosses: the bigger w is, the sharper the switch from reject to accept.</li>
 </ul>
 <p>Try these two and watch Figure D:</p>
@@ -63,7 +63,7 @@
 
 <h2>Many settings, the same decisions</h2>
 <p>Suppose we want a responder that accepts a fair split: $5 or more, and rejects less. That is a fairness rule we chose (lesson 2 uses it as its labels), not the game-theory answer from the first section, which is to accept everything.</p>
-<p>Many pairs of w and b make the neuron behave that way. Any \\( w > 0 \\) with \\( -b/w \\) between 4 and 5 puts the decision boundary between $4 and $5 (the dotted line in Figure D), and training finds one of them. Try three:</p>
+<p>Many pairs of w and b make the neuron behave that way. Any \\( w > 0 \\) with \\( -b/w \\) above 4 and no more than 5 puts the decision boundary between $4 and $5 (the dotted line in Figure D), and training finds one of them. Try three:</p>
 <p>[[set:{"w":0.5,"b":-2.25}|w = 0.5, b = −2.25]] puts the boundary at $4.50. [[set:{"w":2,"b":-9}|w = 2, b = −9]] puts it at $4.50 too, but switches more sharply. [[set:{"w":0.6,"b":-3}|w = 0.6, b = −3]] puts it at exactly $5, so the neuron is undecided at $5.</p>
 
 <h2>Other activation functions</h2>
@@ -106,7 +106,7 @@
 <table class="work">
 <tr><td>{{y|target y}}</td><td>The answer we want. Not a layer of the network: it is what the output p gets compared to. Here \\( y = 1 \\) (accept) if the offer is $5 or more, else \\( y = 0 \\). It is 0 or 1 because p is a probability and we are sure of the answer.</td></tr>
 <tr><td>{{error|error signal}}</td><td>\\( p - y \\). Negative: p should have been higher. Positive: lower.</td></tr>
-<tr><td>{{gradient}}</td><td>How the error changes when a parameter is nudged. A direction and a size, <b>not the new value</b>.</td></tr>
+<tr><td>{{gradient}}</td><td>How the loss changes when a parameter is nudged. A direction and a size, <b>not the new value</b>.</td></tr>
 <tr><td>{{eta|learning rate η}}</td><td>η is the Greek letter <b>eta</b> ("AY-tuh"; it is not an n). How big a step to take. We use 0.1. It is a {{hyperparameter}}: you choose it, and training does not change it. It joins the controls (Figure C) from this lesson on.</td></tr>
 </table>
 <p>The {{update|update rules}}, the whole of training for one neuron:</p>

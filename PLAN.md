@@ -73,6 +73,6 @@ js/selftest.js      page self-test (only with "selftest" in the address)
 tests/neuron.test.cjs   node test of the math against the worked numbers in the lessons
 ```
 
-No build step, no framework, and no ES modules (they do not load from file://). `node tests/neuron.test.mjs` checks that the worked examples in the
+No build step, no framework, and no ES modules (they do not load from file://). `node tests/neuron.test.cjs` checks that the worked examples in the
 lesson text match what the code computes (for example, from w = 0.1, b = 0, η = 0.1, one step on
 x = $8 gives w = 0.348, b = 0.031).
