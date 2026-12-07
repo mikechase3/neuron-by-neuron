@@ -59,7 +59,7 @@
 <p>[[set:{"w":0.5,"b":0}|no bias: b = 0]] stuck switching at $0. [[set:{"w":0,"b":-2}|no weight: w = 0]] a flat line; the offer has no effect.</p>
 
 <h2>Many right answers</h2>
-<p>To accept $5 or more, any \\( w &gt; 0 \\) with \\( -b/w \\) between 4 and 5 (the dotted line between $4 and $5 in Figure D) works. There are infinitely many correct pairs, and training finds one of them.</p>
+<p>To accept $5 or more, any \\( w > 0 \\) with \\( -b/w \\) between 4 and 5 (the dotted line between $4 and $5 in Figure D) works. There are infinitely many correct pairs, and training finds one of them.</p>
 <p>[[set:{"w":0.5,"b":-2.25}|w = 0.5, b = −2.25]] [[set:{"w":2,"b":-9}|w = 2, b = −9 (sharper)]] [[set:{"w":0.6,"b":-3}|w = 0.6, b = −3 ($5 is exactly 50/50)]]</p>
 
 <h2>Other activation functions</h2>

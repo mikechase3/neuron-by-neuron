@@ -14,6 +14,8 @@ for (const L of LESSONS) {
   for (const id of L.newTerms) used.add(id);
   const missing = [...used].filter((id) => !GLOSSARY[id]);
   check(`lesson ${L.id}: every term id it uses is in the glossary`, missing.length === 0, missing.join(','));
+  const inMath = [...L.reading.matchAll(/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g)].map((m) => m[1] || m[2]).filter((t) => /&(gt|lt|amp|quot);/.test(t));
+  check(`lesson ${L.id}: no HTML entities inside math (KaTeX shows them as red text)`, inMath.length === 0, inMath.join(' | '));
   check(`lesson ${L.id}: sliders are real`, Array.isArray(L.sliders) && L.sliders.length > 0 && L.sliders.every((k) => SLIDER_KEYS.includes(k)), L.sliders);
   check(`lesson ${L.id}: every new term is introduced in this lesson`, L.newTerms.every((id) => GLOSSARY[id] && GLOSSARY[id].lesson === L.id), L.newTerms.filter((id) => !GLOSSARY[id] || GLOSSARY[id].lesson !== L.id).join(','));
   check(`lesson ${L.id}: algebra rows have a title and a note`, L.math.filter((m) => m.group === 'algebra').every((m) => m.title && m.note), 'incomplete');
