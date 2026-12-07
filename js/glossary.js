@@ -76,6 +76,8 @@
     missing_range: { aka: 'unreadable bounds, true range', label: 'true-rate bounds', lesson: 13, def: 'The widest range the true rejection share could take if every unreadable reply had been readable: from (reject / total) to ((reject + unreadable) / total).' },
     plumbing_check: { aka: 'sanity check, arrival test', label: 'plumbing check', lesson: 14, def: 'Testing one setting at a time (off vs very strong) to prove the program applied it rather than silently ignoring it.' },
     seed: { aka: 'random seed', label: 'fixed seed', lesson: 14, def: 'A fixed starting number for the random die so differences between runs come from the setting, not random luck.' },
+    odds: { label: 'odds', lesson: 15, def: 'p / (1 − p): how many times more likely "reject" is than "accept". 50% gives odds 1; 66.7% gives odds 2; 33.3% gives odds 0.5.' },
+    odds_ratio: { aka: 'OR', label: 'odds ratio', lesson: 15, def: 'New odds divided by old odds. Below 1 lowers the rejection share, above 1 raises it, and 1 leaves it flat. It summarizes an association, not the mechanism that caused it.' },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = { GLOSSARY };
   else root.GLOSSARY = GLOSSARY;

@@ -569,6 +569,46 @@
 <p class="callout"><b>In one sentence:</b> Run a {{plumbing_check}} (penalties at T = 0 on repeats; tail filters at T &gt; 0 with a {{seed}}) before blaming {{level}} or {{sensitivity}} on the model.</p>
 `,
     },
+
+    {
+      id: 15,
+      mode: 'sampling',
+      widget: 'odds',
+      title: 'Odds ratios, and putting it together',
+      start: { x: 4, baseP: 50, oddsRatio: 2 },
+      sliders: ['x', 'baseP', 'oddsRatio'],
+      newTerms: ['odds', 'odds_ratio'],
+      math: [
+        { title: 'Odds from probability', tex: '\\T{odds}{\\text{odds}} = \\dfrac{\\T{p}{p}}{1 - \\T{p}{p}}, \\qquad \\T{p}{p} = \\dfrac{\\T{odds}{\\text{odds}}}{1 + \\T{odds}{\\text{odds}}}', text: 'odds = p / (1 - p); p = odds / (1 + odds)', note: '50% -> odds 1. Odds 2 -> 66.7%. Odds 0.5 -> 33.3%.' },
+        { title: 'Odds ratio', tex: '\\T{odds_ratio}{\\text{OR}} = \\dfrac{\\text{odds}_{\\text{after}}}{\\text{odds}_{\\text{before}}}', text: 'OR = odds_after / odds_before', note: 'OR < 1 lowers the reject share; OR > 1 raises it. Describes an association, not a mechanism.' },
+      ],
+      reading: `
+<h2>Odds and odds ratios</h2>
+<p>Studies often report a setting's effect as an {{odds_ratio}} instead of percentage points. Think of betting odds: {{odds}} are \\(p / (1 - p)\\). At 50%, odds are \\(0.5 / 0.5 = 1\\).</p>
+<p>Multiplying odds by <b>OR = 2</b> gives odds 2, which is \\(2 / 3 = \\mathbf{66.7\\%}\\). Multiplying by <b>OR = 0.5</b> gives odds 0.5, which is \\(0.5 / 1.5 = \\mathbf{33.3\\%}\\). Below 1 lowers the share; above 1 raises it. Remember: an odds ratio describes an association in outputs, not the mechanism inside the sampler.</p>
+
+<h2>Try these</h2>
+<ol class="steps">
+<li>Click [[set:{"baseP":50,"oddsRatio":2}|base 50%, OR = 2]] then [[set:{"baseP":50,"oddsRatio":0.5}|base 50%, OR = 0.5]]. <b>Why does OR = 2 add 16.7 points while OR = 0.5 subtracts 16.7 points here?</b> From 50% (odds 1), doubling and halving are symmetric; drag base p to 20% and notice percentage-point steps shrink near 0% and 100%.</li>
+</ol>
+<p class="callout"><b>In one sentence:</b> An {{odds_ratio}} summarizes how {{level}} moved (below 1 down, above 1 up), while lessons 4 to 14 explain the actual mechanisms.</p>
+
+<h2>Putting it together</h2>
+<table class="work">
+<tr><th>question</th><th>what moves it (and where it came from)</th></tr>
+<tr><td><b>{{level}}</b><br><span class="small">Why does reject frequency change?</span></td><td>{{temperature|Temperature}} lifts the underdog and pulls down the favourite (L5). Tail filters cut low-probability words, shifting share if they cut a readable word (L6-8), and {{step_order}} decides whether filters or temperature act first (L9). Penalties inside {{repeat_last_n}} (L10) push probability toward unseen words (L11-12), while {{frequency_penalty}} tilts against whichever word repeated more (L12). Dropped {{unreadable|unreadable replies}} bias the denominator (L13); an {{odds_ratio}} summarizes the shift (L15) once a {{plumbing_check}} confirms the knob arrived (L14).</td></tr>
+<tr><td><b>{{sensitivity}}</b><br><span class="small">Why does the $1 minus $5 gap change?</span></td><td>{{temperature|Temperature}} divides score gaps by T, dropping sensitivity from 68.4 to 24.1 pts as T rises (L5). Tail filters shift sensitivity whenever they cut the minority answer at one offer and not another, such as min-p 0.3 jumping from 44.0 to 62.2 pts (L6-8), shaped by {{step_order}} (L9). {{repeat_penalty|repeat_penalty}} inside {{repeat_last_n}} (L10) shrinks positive gaps (44.0 to 31.4 pts) or widens negative ones (to 48.7 pts) depending on score sign (L11). Differential {{unreadable|unreadable replies}} can fake a drop, e.g. 40.0 to 26.7 pts (L13).</td></tr>
+</table>
+
+<h2>Sources</h2>
+<ul>
+<li>Fan et al., 2018 (top-k sampling).</li>
+<li>Holtzman et al., 2020 (nucleus / top-p sampling).</li>
+<li>Nguyen et al., 2025 (min-p sampling).</li>
+<li>Keskar et al., 2019 (repetition penalty; the multiply rule for scores at or below 0 is llama.cpp's, not the paper's).</li>
+</ul>
+`,
+    },
   ];
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { LESSONS };
