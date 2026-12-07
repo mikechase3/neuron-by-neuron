@@ -90,14 +90,14 @@
       sliders: ['w', 'b', 'x', 'eta'],
       newTerms: ['y', 'label', 'error', 'loss', 'gradient', 'partial', 'eta', 'hyperparameter', 'update', 'descent', 'backprop', 'chain', 'dzdw', 'dzdb', 'step'],
       math: [
-        { tex: '\\T{y}{y} = \\begin{cases} 1 & x \\ge 5 \\\\ 0 & \\text{otherwise} \\end{cases}', text: 'y = 1 if x >= 5 else 0', note: 'the target (label rule)' },
-        { tex: '\\T{error}{p - y}', text: 'error = p - y', note: 'error signal' },
-        { tex: '\\T{chain}{\\dfrac{\\partial L}{\\partial w}} = \\dfrac{\\partial L}{\\partial z}\\cdot\\T{dzdw}{\\dfrac{\\partial z}{\\partial w}} = (p - y)\\cdot x', text: 'dL/dw = dL/dz * dz/dw = (p - y) * x', note: 'chain rule' },
-        { tex: '\\dfrac{\\partial L}{\\partial b} = \\dfrac{\\partial L}{\\partial z}\\cdot\\T{dzdb}{\\dfrac{\\partial z}{\\partial b}} = (p - y)\\cdot 1', text: 'dL/db = dL/dz * dz/db = (p - y) * 1', note: '' },
-        { tex: '\\T{update}{w \\leftarrow w - \\T{eta}{\\eta}\\,\\dfrac{\\partial L}{\\partial w}}', text: 'w <- w - eta * dL/dw', note: 'update rule' },
-        { tex: 'b \\leftarrow b - \\eta\\,\\dfrac{\\partial L}{\\partial b}', text: 'b <- b - eta * dL/db', note: '' },
+        { title: 'The target (label rule)', tex: '\\T{y}{y} = \\begin{cases} 1 & x \\ge 5 \\\\ 0 & \\text{otherwise} \\end{cases}', text: 'y = 1 if x >= 5 else 0', note: '' },
+        { title: 'Error signal', tex: '\\T{error}{p - y}', text: 'error = p - y', note: '' },
+        { title: 'Chain rule (weight)', tex: '\\T{chain}{\\dfrac{\\partial L}{\\partial w}} = \\dfrac{\\partial L}{\\partial z}\\cdot\\T{dzdw}{\\dfrac{\\partial z}{\\partial w}} = (p - y)\\cdot x', text: 'dL/dw = dL/dz * dz/dw = (p - y) * x', note: '' },
+        { title: 'Chain rule (bias)', tex: '\\dfrac{\\partial L}{\\partial b} = \\dfrac{\\partial L}{\\partial z}\\cdot\\T{dzdb}{\\dfrac{\\partial z}{\\partial b}} = (p - y)\\cdot 1', text: 'dL/db = dL/dz * dz/db = (p - y) * 1', note: '' },
+        { title: 'Update rule (weight)', tex: '\\T{update}{w \\leftarrow w - \\T{eta}{\\eta}\\,\\dfrac{\\partial L}{\\partial w}}', text: 'w <- w - eta * dL/dw', note: '' },
+        { title: 'Update rule (bias)', tex: 'b \\leftarrow b - \\eta\\,\\dfrac{\\partial L}{\\partial b}', text: 'b <- b - eta * dL/db', note: '' },
         { group: 'rules', branch: 'algebra', title: 'Subtracting a negative', tex: 'a - (-c) = a + c', text: 'a - (-c) = a + c', note: 'Two minuses make a plus. The update w <- w - eta * gradient adds to w when the gradient is negative: 0.1 - 0.1 * (-2.48) = 0.1 + 0.248.' },
-        { tex: '\\T{loss}{L} = -\\left[\\,y \\ln p + (1-y)\\ln(1-p)\\,\\right]', text: 'L = -[y ln p + (1 - y) ln(1 - p)]', note: 'cross-entropy loss (lesson 4 explains it)' },
+        { title: 'Cross-entropy loss', tex: '\\T{loss}{L} = -\\left[\\,y \\ln p + (1-y)\\ln(1-p)\\,\\right]', text: 'L = -[y ln p + (1 - y) ln(1 - p)]', note: 'Lesson 4 explains it.' },
       ],
       reading: `
 <h2>From sliders to arithmetic</h2>
