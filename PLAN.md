@@ -1,8 +1,6 @@
 # Plan
 
-A small, self-contained web app of lessons on how a neural network learns, built one lesson at a time while
-the author works through them. One neuron plays the responder in the Ultimatum Game; later lessons add
-training, the loop as code, the loss, and a hidden layer.
+A small, self-contained web app of lessons on how a neural network learns and how a language model turns scores into one chosen word. One neuron plays the responder in the Ultimatum Game; lessons 4 to 15 extend it to softmax and sampling; lesson 16 (planned) covers the loss and why the error is p − y, followed by a hidden layer.
 
 **Widescreen only.** Laid out for a 1920x1080 display at 100% zoom. No phone or e-reader layout.
 
@@ -10,69 +8,63 @@ training, the loop as code, the loss, and a hidden layer.
 
 ```
 +-------------------------------------------------------------------------------------------+
-| one-neuron   < Back   Lesson 2 of 3: Training, one step by hand   Next >      [glossary]   |
+| one-neuron  < Back  [Lesson N of 15 v]  Next >  [Reset] [Auto|Light|Dark] [Hints] [Debug] |
 +----------------------+------------------------------------------+-------------------------+
 | READING              | LAB (interactive)                        | MATH                    |
-| lesson text,         | network diagram (live numbers)           | this lesson's formulas, |
-| worked example,      | parameters: w, b, x sliders, zero in the | KaTeX (real fractions), |
-| "try this" prompts   |   middle, + number boxes to type values  | each with a collapsible |
-| that set the lab     | activation picker (4 small tiles; click  | plain-text version      |
-| ("set w = 0.1, b = 0"| = select)                                | NEW TERMS in this lesson|
-|  buttons)            | curve a(z) vs offer, axis titles + units | (earlier terms: hover)  |
-|                      | tabs: [Table] [Train] [Code]             |                         |
+| lesson text,         | Lessons 1-3: diagram, tiles, sliders,    | this lesson's formulas, |
+| worked example,      |   curve, [Table] [Train] [Code]          | KaTeX (real fractions), |
+| "try these" prompts  | Lessons 4-15: 4-word probability bars    | each with a collapsible |
+| that set the lab     |   (or token window / bounds / plumbing / | plain-text version      |
+| ("set ..." buttons)  |   odds), lesson sliders, offer table     | NEW TERMS in this lesson|
 +----------------------+------------------------------------------+-------------------------+
 ```
 
-- **Figures (added 2026-12-06):** each lab panel has a letter in its title: A the neuron, B activation
-  function, C controls, D output for every offer, then the tabbed panel: Table A, Figure E (Train), Listing A (Code). The reading names them ("Figure D").
-  Figure C groups its sliders as Parameters (trained: w, b), Input (x) and Training setting
-  (hyperparameter: η); a slider shows only in the lesson that teaches it (`sliders` in `lessons.js`).
-- **Right column:** the math list keeps a lesson's rules (`group: 'rules'`, tagged `branch: 'algebra'` or
-  `'calculus'`) in a collapsed "Math rules used here" box. "New in this lesson" lists symbols first (`kind: 'symbol'` in `glossary.js`), then
-  the terms A to Z. The Glossary drawer is the full dictionary.
-- **Colour meaning (style guide, `style-guide.html`):** the formula and symbols are full strength; the numbers put into them are grey (the working). Interface blue is for the app itself (headings, buttons, hover, slider fill) and is never a variable. Orange is the current offer, purple the decision boundary, teal the neuron's output, green accept, red reject. The tabbed panel is called Table A, Figure E (Train) or Listing A (Code) by what it shows.
-- **Debug mode:** header checkbox, saved in localStorage. Author view only: live state, term-id check,
-  term ids in callouts, and R/M handles for reading sections and math rows. Off for students.
-- **Reset** returns the lab to the current lesson's starting state (lesson 1: w = 0.5, b = -2, x = $1;
-  lesson 2: w = 0.1, b = 0, x = $8).
-- **Hover definitions:** every term and symbol (w, b, x, z, p, y, η, σ, P(reject), L, ∂L/∂w ...) is
-  marked; hovering shows a callout with its definition and the lesson it was introduced in. One glossary
-  file is the single source; a glossary drawer lists everything.
-- **Math:** KaTeX from a CDN (pinned version), so ∂L/∂w renders as a fraction. Every formula keeps a
-  plain-text twin in a collapsible, shown only in debug mode.
-- **Train tab:** label rule y = 1 if x ≥ 5, learning rate η, buttons for 1 step on this x, 1 epoch,
-  100 epochs, and "start from w = 0.1, b = 0". The last step's arithmetic is shown in KaTeX, text
-  version collapsible (debug mode only). Loss and epoch counters.
-- **Code tab (lesson 3):** the training loop as about 12 lines of Python. A stepper highlights the
-  current line and shows a variables table (epoch, x, y, z, p, error, grad_w, grad_b, w, b), with
-  controls: step one line, finish this example, finish this epoch, run 100 epochs, pause, and a speed
-  slider. It drives the same w and b as the sliders, so the curve moves while it runs.
+- **Figures:** each lab panel has a letter in its title: Lessons 1 to 3 use A-D and Table A / Figure E / Listing A; Lessons 4 to 15 use Figure A (main display), Figure B (controls for that lesson), and Figure C (across-offers table). Each lesson shows only the sliders and switches it needs (`sliders`, `switches`, `widget` in `lessons.js`).
+- **Right column:** the math list keeps a lesson's rules (`group: 'rules'`, tagged `branch: 'algebra'` or `'calculus'`) in a collapsed "Math rules used here" box. "New in this lesson" lists symbols first (`kind: 'symbol'` in `glossary.js`), then terms A to Z. The Glossary drawer is the full dictionary.
+- **Colour meaning (style guide, `style-guide.html` / in-page drawer):** formula and symbols are full strength; numbers put into them are grey (the working). Interface blue is for the app itself (headings, buttons, hover, slider fill) and is never a variable. Orange is the current offer, purple the decision boundary, teal the neuron's output, green accept, red reject, amber (`--unr`) unreadable replies (`maybe`, `well`).
+- **Header controls:** `Auto / Light / Dark` theme selector (saved), `Hints` boolean toggle (saved), `Debug` boolean toggle (saved; exposes live `window.Debug` getters/setters, term-id lint, R/M handles, and the in-page `Style guide` drawer), and `Glossary` drawer toggle.
+- **Reset** returns the lab to the current lesson's starting state.
+- **Hover definitions:** every term and symbol is marked; hovering inside nested math stacks up to `maxHoverStack` (default 3) definitions in one callout popup.
+- **Math:** KaTeX from a CDN (pinned version), so fractions render cleanly. Every formula keeps a plain-text twin in a collapsible, shown only in debug mode.
+- **Train & Code tabs (lessons 2 to 3):** label rule y = 1 if x ≥ 5, learning rate η, step/epoch controls, and the 11-line Python stepper.
 
 ## Lessons
 
 1. **One neuron, forward pass.** Inputs, weight, bias, weighted sum z, sigmoid, P(accept), decision boundary and decision threshold (p ≥ 0.5).
-2. **Training, one step by hand.** Target y, error p − y, gradient, learning rate η, the update rules,
-   the chain rule; backpropagation versus gradient descent.
-3. **The training loop as code.** Epochs, the loss curve, learning rate too small or too large,
-   the code stepper.
-4. Later: the loss and why the error is exactly p − y; a hidden layer; softmax and sampling.
+2. **Training, one step by hand.** Target y, error p − y, gradient, learning rate η, the update rules, the chain rule; backpropagation versus gradient descent.
+3. **The training loop as code.** Epochs, the loss curve, learning rate too small or too large, the code stepper.
+4. **From scores to one word.** Four-word toy (`accept`, `reject`, `maybe`, `well`), softmax weighted die, greedy T = 0, two-word sigmoid match, shift invariance, Level and Sensitivity.
+5. **Temperature.** Dividing logits by T; Level and Sensitivity effects.
+6. **The tail, and top-k.** Trimming low-probability tail words and rescaling.
+7. **top-p.** Cumulative probability cutoff; higher top-p keeps more of the tail.
+8. **min-p, next to top-p.** Top-share cutoff; higher min-p removes more of the tail.
+9. **The order of the steps.** Temperature last (llama.cpp) vs temperature first.
+10. **Which words count (repeat_last_n).** Token window over instructions and JSON punctuation.
+11. **repeat_penalty.** Sign-dependent divide/multiply rule and +4 shift sensitivity reversal.
+12. **presence_penalty and frequency_penalty.** Flat subtraction vs per-count subtraction.
+13. **Unreadable replies and the rejection rate.** Observed rate vs true-rate bounds and masked sensitivity.
+14. **Did the setting arrive?** Plumbing verification at T = 0 vs T > 0.
+15. **Odds ratios, and putting it together.** Odds, odds ratio, and Level/Sensitivity synthesis.
+16. **Planned next:** the cross-entropy loss and why the error is exactly p − y, then a hidden layer.
 
 ## Files
 
 ```
-index.html          shell: header, three columns, lesson nav
-css/style.css       light and dark, widescreen grid
-js/neuron.js        the math only (activation functions, forward, gradient step, loss); no DOM
-js/glossary.js      every term: id, label, definition, lesson introduced
-js/lessons.js       lesson content as data: title, reading HTML, math list, new terms, start state
-js/lab.js           diagram, sliders, curve, table, train tab
-js/stepper.js       the Python stepper (lesson 3)
-js/render.js        number formatting, KaTeX, lesson markup
-js/app.js           routing (#/1, #/2 ...), hover callouts, glossary drawer
-js/selftest.js      page self-test (only with "selftest" in the address)
-tests/neuron.test.cjs   node test of the math against the worked numbers in the lessons
+index.html               shell: header, three columns, lesson dropdown, drawers
+css/style.css            light and dark themes, widescreen grid, sampling bars/chips
+js/neuron.js             neuron math only (no DOM)
+js/sampling.js           sampling math only (no DOM)
+js/glossary.js           every term: id, label, definition, lesson introduced
+js/lessons.js            lesson content as data: title, reading HTML, math list, new terms, start state
+js/lab.js                neuron lab (diagram, sliders, curve, table, train tab)
+js/sampling-lab.js       sampling lab (4-word bars, token window, unreadable bounds, verify, odds)
+js/stepper.js            Python stepper (lesson 3)
+js/render.js             number formatting, KaTeX, lesson markup
+js/app.js                routing (#/1 .. #/15), stacked hover callouts, drawers, Debug API
+js/selftest.js           page self-test (only with "selftest" in the address)
+tests/neuron.test.cjs    node test of neuron math against worked numbers in lessons 1 to 3
+tests/sampling.test.cjs  node test of sampling math against worked numbers in lessons 4 to 15
+tests/content.test.cjs   node test of lesson/glossary integrity and theme tokens
 ```
 
-No build step, no framework, and no ES modules (they do not load from file://). `node tests/neuron.test.cjs` checks that the worked examples in the
-lesson text match what the code computes (for example, from w = 0.1, b = 0, η = 0.1, one step on
-x = $8 gives w = 0.348, b = 0.031).
+No build step, no framework, and no ES modules (they do not load from file://). `node tests/neuron.test.cjs` and `node tests/sampling.test.cjs` verify every worked number printed in the lessons.

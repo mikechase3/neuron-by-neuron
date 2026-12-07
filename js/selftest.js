@@ -142,14 +142,60 @@
     check('instant run of 100 epochs: w = 1.423', near(S.w, 1.423), S.w);
     check('instant run of 100 epochs: b = -5.493', near(S.b, -5.493), S.b);
     check('loss chart drawn', !!q('#code-loss svg'), 'none');
-  } catch (e) { out.push('FAIL exception: ' + e.message); }
-  const pre = document.createElement('pre'); pre.id = 'selftest';
     check('the tabbed panel is named by what it shows: Table A, Figure E (Train), Listing A (Code)', (() => {
       const tag = () => q('#tabbar .figtag').textContent, seen = {}, keep = { tabs: S.tabs.slice(), tab: S.tab };
       for (const tab of ['table', 'train', 'code']) { root.Lab.set({ tabs: ['table', 'train', 'code'], tab }); seen[tab] = tag(); }
       root.Lab.set(keep);
       return seen.table === 'Table A' && seen.train === 'Figure E' && seen.code === 'Listing A';
     })(), q('#tabbar .figtag').textContent);
+
+    // Header lesson jumper dropdown + Back/Next across all 15 lessons.
+    const sel = q('#lesson-title');
+    check('header lesson jumper is a dropdown with 15 lessons', sel.tagName === 'SELECT' && sel.options.length === 15 && /Lesson 1 of 15/.test(sel.options[0].textContent) && /Lesson 15 of 15/.test(sel.options[14].textContent), sel.options.length);
+    q('#next').click();
+    root.dispatchEvent(new HashChangeEvent('hashchange'));
+    check('Next moves from lesson 3 to lesson 4 and switches to sampling lab', location.hash === '#/4' && sel.value === '4' && q('#neuron-lab').hidden && !q('#sampling-lab').hidden, location.hash);
+    q('#prev').click();
+    root.dispatchEvent(new HashChangeEvent('hashchange'));
+    check('Back returns to lesson 3 and neuron lab', location.hash === '#/3' && !q('#neuron-lab').hidden && q('#sampling-lab').hidden, location.hash);
+
+    // Lessons 4 to 15: zero KaTeX errors and sampling lab active.
+    const katexFails = [];
+    for (let id = 4; id <= 15; id++) {
+      sel.value = String(id);
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      root.dispatchEvent(new HashChangeEvent('hashchange'));
+      if (q('.katex-error') || q('#neuron-lab').hidden !== true || q('#sampling-lab').hidden !== false) {
+        katexFails.push('L' + id + ': ' + (q('.katex-error') ? q('.katex-error').textContent : 'wrong lab'));
+      }
+    }
+    check('lessons 4 to 15 render sampling lab with no KaTeX parse errors', katexFails.length === 0, katexFails.join(' | '));
+
+    // Lesson 9: crossed-out words and order switch.
+    location.hash = '#/9'; root.dispatchEvent(new HashChangeEvent('hashchange'));
+    check('lesson 9 temp-last cuts 3 words and shows 100.0% accept', document.querySelectorAll('#smp-fig-a .bar-row.cut').length === 3 && q('#smp-fig-a').textContent.includes('100.0%'), q('#smp-fig-a').textContent.slice(0, 120));
+    click(q('[data-sw-key="order"][data-sw-val="temp-first"]'));
+    check('lesson 9 temp-first shows 62.9% accept and cuts only 1 word', document.querySelectorAll('#smp-fig-a .bar-row.cut').length === 1 && q('#smp-fig-a').textContent.includes('62.9%'), q('#smp-fig-a').textContent.slice(0, 120));
+
+    // Lesson 10: repeat_last_n window strip.
+    location.hash = '#/10'; root.dispatchEvent(new HashChangeEvent('hashchange'));
+    check('lesson 10 highlights 6 tokens in repeat_last_n window', document.querySelectorAll('#smp-fig-a .tok.in').length === 6, document.querySelectorAll('#smp-fig-a .tok.in').length);
+
+    // Lesson 11: repeat_penalty sensitivity flips with shift switch.
+    location.hash = '#/11'; root.dispatchEvent(new HashChangeEvent('hashchange'));
+    check('lesson 11 +4 shift shows 31.4 pts sensitivity', q('#smp-fig-a').textContent.includes('31.4 pts'), q('#smp-fig-a').textContent);
+    click(q('[data-sw-key="shift"][data-sw-val="0"]'));
+    check('lesson 11 no-shift switch raises sensitivity to 48.7 pts', q('#smp-fig-a').textContent.includes('48.7 pts'), q('#smp-fig-a').textContent);
+
+    // Lessons 13 to 15 worked widgets.
+    location.hash = '#/13'; root.dispatchEvent(new HashChangeEvent('hashchange'));
+    check('lesson 13 shows 20.0% worked rate and 26.7 pts masked sensitivity', q('#smp-fig-a').textContent.includes('20.0%') && q('#smp-fig-a').textContent.includes('26.7 pts'), q('#smp-fig-a').textContent);
+    location.hash = '#/14'; root.dispatchEvent(new HashChangeEvent('hashchange'));
+    check('lesson 14 shows silent-ignore warning at start', q('#smp-fig-a').textContent.includes('Warning:'), q('#smp-fig-a').textContent);
+    location.hash = '#/15'; root.dispatchEvent(new HashChangeEvent('hashchange'));
+    check('lesson 15 shows 66.7% odds ratio result and summary table', q('#smp-fig-a').textContent.includes('66.7%') && q('#reading').textContent.includes('Putting it together'), q('#smp-fig-a').textContent);
+  } catch (e) { out.push('FAIL exception: ' + e.message); }
+  const pre = document.createElement('pre'); pre.id = 'selftest';
   pre.textContent = out.join('\n') + '\n' + (out.some((l) => l.startsWith('FAIL')) ? 'SELFTEST FAILED' : 'SELFTEST PASSED');
   document.body.appendChild(pre);
 })(window);
