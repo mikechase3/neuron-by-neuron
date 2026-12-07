@@ -60,6 +60,7 @@
     greedy: { label: 'greedy (T = 0)', lesson: 4, def: 'No roll at all: always pick the single highest-scoring word. Same answer every run.' },
     level: { label: 'Level', lesson: 4, def: 'How often the model answers "reject" overall (its reject share among readable replies).' },
     sensitivity: { label: 'Sensitivity', lesson: 4, def: 'How strongly the model responds to unfairness: the reject share at $1 minus the reject share at $5, in percentage points.' },
+    temperature: { aka: 'temp, T', kind: 'symbol', sym: 'T', name: 'temperature', label: 'temperature T', lesson: 5, def: 'Divides every score z_i before softmax: z_i / T. Below 1 sharpens the favourite; above 1 flattens the weighted die toward less likely words. T = 0 is greedy.' },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = { GLOSSARY };
   else root.GLOSSARY = GLOSSARY;

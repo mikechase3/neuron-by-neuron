@@ -235,6 +235,45 @@
 <p class="callout"><b>In one sentence:</b> Softmax turns raw scores into a weighted die (matching lesson 1's sigmoid for two words), setting the baseline {{level}} and {{sensitivity}} before any sampling knob acts.</p>
 `,
     },
+
+    {
+      id: 5,
+      mode: 'sampling',
+      widget: 'bars',
+      title: 'Temperature',
+      start: { w: 0.5, b: -2, x: 8, T: 1 },
+      sliders: ['x', 'T'],
+      newTerms: ['temperature'],
+      math: [
+        { title: 'Scaled scores inside softmax', tex: '\\T{softmax}{\\T{p}{p_i} = \\dfrac{\\T{e}{e}^{\\T{z}{z_i}/\\T{temperature}{T}}}{\\sum_j \\T{e}{e}^{\\T{z}{z_j}/\\T{temperature}{T}}}}', text: 'p_i = exp(z_i / T) / sum_j exp(z_j / T)', note: 'High T shrinks gaps between scores; low T stretches them.' },
+        { title: 'Score gap between accept and reject', tex: '\\dfrac{\\T{z}{z} - 0}{\\T{temperature}{T}} = \\dfrac{\\T{z}{z}}{\\T{temperature}{T}}', text: '(z - 0) / T = z / T', note: 'Dividing by T shrinks or stretches how much accept beats reject.' },
+      ],
+      reading: `
+<h2>Turn the temperature knob</h2>
+<p>Think of heating a gas: when things are cold, everything settles into the lowest spot; when you turn up the heat, molecules bounce into places they rarely visit. {{temperature|Temperature T}} divides every score by \\(\\T{temperature}{T}\\) before the die is cut.</p>
+<p>At $8 (scores 2, 0, −1, −2):</p>
+<table class="work">
+<tr><th>T</th><th class="n">accept</th><th class="n">reject</th><th class="n">maybe</th><th class="n">well</th></tr>
+<tr><td class="n">0.5</td><td class="n">97.9%</td><td class="n">1.8%</td><td class="n">0.2%</td><td class="n">0.0%</td></tr>
+<tr><td class="n">1</td><td class="n">83.1%</td><td class="n">11.2%</td><td class="n">4.1%</td><td class="n">1.5%</td></tr>
+<tr><td class="n">2</td><td class="n">57.9%</td><td class="n">21.3%</td><td class="n">12.9%</td><td class="n">7.8%</td></tr>
+</table>
+
+<h2>What T does to Level and Sensitivity</h2>
+<ul>
+<li><b>{{level}}:</b> Higher \\(\\T{temperature}{T}\\) moves probability toward less likely words. At $8, "reject" is the underdog, so raising T from 0.5 to 2 lifts reject from 1.8% to 21.3%. At $1, where reject is the favourite, raising T pulls reject down toward the other words.</li>
+<li><b>{{sensitivity}}:</b> Dividing by T shrinks the gap between accept and reject from \\(z / 0.5 = 2z\\) down to \\(z / 2\\). Sensitivity ($1 minus $5 reject share among readable replies) drops from <b>68.4</b> points at T = 0.5, to <b>44.0</b> at T = 1, to <b>24.1</b> at T = 2.</li>
+</ul>
+
+<h2>Try these</h2>
+<ol class="steps">
+<li>Click [[set:{"x":8,"T":0.5}|$8, T = 0.5]] then [[set:{"x":8,"T":2}|$8, T = 2]]. <b>Why does reject climb when T rises here?</b> At $8 accept leads, so flattening the die gives underdog words (reject, maybe, well) a bigger slice.</li>
+<li>Now click [[set:{"x":1,"T":0.5}|$1, T = 0.5]] then [[set:{"x":1,"T":2}|$1, T = 2]]. <b>Why does the same T = 2 push reject the other way at $1?</b> At $1 reject is the favourite, so flattening the die takes share away from it.</li>
+<li>Look at the sensitivity number under Figure A at T = 0.5, 1, and 2. <b>Why does temperature always lower sensitivity as T grows?</b> Because dividing scores by T makes every offer look more alike, compressing the gap between $1 and $5 from 68.4 to 24.1 points.</li>
+</ol>
+<p class="callout"><b>In one sentence:</b> Raising {{temperature|temperature T}} shifts {{level}} away from whichever word was ahead (raising reject when it is the underdog) and always lowers {{sensitivity}} by shrinking score gaps.</p>
+`,
+    },
   ];
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { LESSONS };
