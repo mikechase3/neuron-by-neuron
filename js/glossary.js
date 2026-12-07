@@ -24,6 +24,7 @@
     preject: { label: 'P(reject)', lesson: 1, def: 'The probability of rejecting: 1 − p. With one output node, the two always add to 1.' },
     forward: { label: 'forward pass', lesson: 1, def: 'Running an input through the network to get an output, with the parameters held fixed. Nothing is learned.' },
     fifty: { label: 'decision boundary (the 50/50 point)', lesson: 1, def: 'The offer where p = 0.5, i.e. z = 0, so x = −b / w. Below it the neuron leans reject, above it accept. In machine learning this is called the decision boundary. It is the dotted vertical line in Figure D.' },
+    threshold: { label: 'decision threshold', lesson: 1, def: 'The output level at or above which the neuron accepts: p ≥ 0.5 for the sigmoid (tanh uses 0). It is the dashed grey horizontal line in Figure D. Where the curve crosses it is the decision boundary.' },
     hidden: { label: 'hidden layer', lesson: 1, def: 'Nodes between the input and the output. "Deep" means many hidden layers. Each node: a weighted sum of the layer before, plus a bias, then an activation.' },
     linear: { label: 'linear (no activation)', lesson: 1, def: 'a(z) = z: no squashing. Not a probability. Stacked layers with no activation collapse into one straight line, so depth buys nothing.' },
     tanh: { label: 'tanh', lesson: 1, def: 'tanh(z) = (e^z − e^(−z)) / (e^z + e^(−z)). Like sigmoid but from −1 to 1, centred on 0.' },

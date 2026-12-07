@@ -17,6 +17,8 @@
     check('new terms: symbols listed apart, alphabetical (b p w x z)', [...document.querySelectorAll('#newterms dl:first-of-type .sym')].map((e) => e.textContent).join(' ') === 'b p w x z', [...document.querySelectorAll('#newterms dl:first-of-type .sym')].map((e) => e.textContent).join(' '));
     const words = [...document.querySelectorAll('#newterms dl:nth-of-type(2) dt')].map((e) => e.textContent.trim().toLowerCase());
     check('new terms: the word list is A to Z', words.length > 5 && words.every((w, i) => !i || words[i - 1].localeCompare(w, 'en') <= 0), words.join(' | '));
+    check('Figure D legend names the decision boundary and the decision threshold', /decision boundary/.test(q('#curve-key').textContent) && /decision threshold/.test(q('#curve-key').textContent), q('#curve-key').textContent);
+    check('Figure D plot says decision boundary, not 50/50 point, and has no threshold text on it', /decision boundary/.test(q('#curve').textContent) && !/50\/50/.test(q('#curve').textContent) && !/decision threshold/.test(q('#curve').textContent), q('#curve').textContent);
     check('algebra rules sit in a collapsed box', !!q('details.algebra') && !q('details.algebra').open && q('details.algebra').textContent.includes('Negative exponent'), 'missing or open');
     check('algebra rules are not in the main math list', ![...document.querySelectorAll('#math > .mathrow')].some((r) => /Negative exponent/.test(r.textContent)), 'in main list');
     check('debug mode is off by default', !document.body.classList.contains('debug') && !vis('#dbg'), 'on');

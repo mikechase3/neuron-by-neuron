@@ -16,7 +16,7 @@
       start: { w: 0.5, b: -2, x: 1, act: 'sigmoid', eta: 0.1, tab: 'table' },
       tabs: ['table'],
       sliders: ['w', 'b', 'x'],
-      newTerms: ['ultimatum', 'equilibrium', 'neuron', 'input', 'x', 'w', 'b', 'parameters', 'init', 'z', 'logit',
+      newTerms: ['ultimatum', 'equilibrium', 'neuron', 'input', 'x', 'w', 'b', 'parameters', 'init', 'z', 'logit', 'threshold',
                  'activation', 'sigmoid', 'e', 'negexp', 'p', 'preject', 'forward', 'fifty', 'linear', 'tanh', 'relu', 'hidden'],
       math: [
         { tex: '\\T{z}{z} = \\T{w}{w}\\cdot \\T{x}{x} + \\T{b}{b}', text: 'z = w*x + b', note: 'weighted sum' },

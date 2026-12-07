@@ -133,7 +133,7 @@
     const ff = state.act === 'sigmoid' || state.act === 'tanh' ? N.fiftyFifty(state.w, state.b) : null;
     $('arith').innerHTML = R.tex(zl, true) + R.tex(al, true) +
       `<div>${verdict} <span class="small">(accept if ${A.probability ? 'p' : 'a'} ≥ ${A.threshold})</span>` +
-      (ff !== null ? ` <span class="small"> · <span class="t" data-term="fifty">50/50 point</span>: x = −b/w = $${R.fmt(ff)}</span>` : state.w === 0 ? ' <span class="small">· w = 0: the offer has no effect</span>' : '') + '</div>';
+      (ff !== null ? ` <span class="small"> · <span class="t" data-term="fifty">decision boundary</span>: x = −b/w = $${R.fmt(ff)}</span>` : state.w === 0 ? ' <span class="small">· w = 0: the offer has no effect</span>' : '') + '</div>';
   }
 
   // ---------- curve ----------
@@ -155,7 +155,7 @@
     // Label the dotted line where the curve is not: lower right of a line in the left half, upper left otherwise.
     const ffLeft = ffOn && X(ff) > 220;
     const ffLine = ffOn ? `<line x1="${X(ff)}" y1="${T}" x2="${X(ff)}" y2="${B}" stroke="var(--ref)" stroke-width="2" stroke-dasharray="2 4"/>` +
-      `<text x="${X(ff) + (ffLeft ? -5 : 5)}" y="${ffLeft ? T + 10 : B - 6}" font-size="10" text-anchor="${ffLeft ? 'end' : 'start'}" style="fill:var(--ref)" data-term="fifty">50/50 point $${R.fmt(ff)}</text>` : '';
+      `<text x="${X(ff) + (ffLeft ? -5 : 5)}" y="${ffLeft ? T + 10 : B - 6}" font-size="10" text-anchor="${ffLeft ? 'end' : 'start'}" style="fill:var(--ref)" data-term="fifty">decision boundary $${R.fmt(ff)}</text>` : '';
     const ylab = A.probability ? 'P(accept) = σ(z)' : `a(z) = ${A.name}, not a probability`;
     const cur = out(state.x).a;
     $('curve').innerHTML = `
@@ -165,10 +165,12 @@
       <path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>
       <circle cx="${X(state.x)}" cy="${Math.max(T, Math.min(B, Y(cur)))}" r="5.5" fill="var(--acc2)"/>
       <text x="${(L + Rr) / 2}" y="${B + 36}" font-size="12" text-anchor="middle" data-term="x">Offer to the responder ($ of a $10 pot)</text>
-      <text x="12" y="${(T + B) / 2}" font-size="12" text-anchor="middle" transform="rotate(-90 12 ${(T + B) / 2})" data-term="${A.probability ? 'p' : 'activation'}">${ylab}</text>
-      <text x="${state.w >= 0 ? L + 4 : Rr}" y="${Y(A.threshold) - 4}" font-size="10" text-anchor="${state.w >= 0 ? 'start' : 'end'}" style="fill:var(--mut)">decision threshold: accept at or above</text>`;
+      <text x="12" y="${(T + B) / 2}" font-size="12" text-anchor="middle" transform="rotate(-90 12 ${(T + B) / 2})" data-term="${A.probability ? 'p' : 'activation'}">${ylab}</text>`;
+    // The legend names every mark on the plot; the long definitions are on hover (glossary), so the plot stays clear.
+    const bnd = state.act !== 'sigmoid' ? '' : ff === null ? 'none (w = 0)' : ffOn ? `$${R.fmt(ff)}` : `$${R.fmt(ff)}, off the chart`;
     $('curve-key').innerHTML = `<span><i class="kdot"></i> current offer ($${state.x})</span>` +
-      (ffOn ? `<span><i class="kdash"></i> <span class="t" data-term="fifty">50/50 point</span> ($${R.fmt(ff)})</span>` : '') +
+      (bnd ? `<span><i class="kdash"></i> <span class="t" data-term="fifty">decision boundary</span> (${bnd})</span>` : '') +
+      `<span><i class="kthr"></i> <span class="t" data-term="threshold">decision threshold</span> (accept if ${A.probability ? 'p' : 'a'} ≥ ${A.threshold})</span>` +
       `<span><i class="kline"></i> the neuron's output</span>`;
   }
 

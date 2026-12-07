@@ -139,7 +139,8 @@ dl.terms dd { margin: 0 0 0 10px; }
 .key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: var(--mut); margin-top: 2px; }
 .key i { display: inline-block; vertical-align: middle; margin-right: 3px; }
 .key .kdot { width: 9px; height: 9px; border-radius: 50%; background: var(--acc2); }
-.key .kdash { width: 16px; border-top: 2px dotted var(--ref); }
+.key .kdash { height: 14px; border-left: 2px dotted var(--ref); }  /* vertical, like the line it names */
+.key .kthr { width: 16px; border-top: 1.5px dashed var(--mut); }
 .key .kline { width: 16px; border-top: 2.5px solid var(--acc); }
 
 /* the right-hand lists */
