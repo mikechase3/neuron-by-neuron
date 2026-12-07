@@ -475,6 +475,39 @@
 <p class="callout"><b>In one sentence:</b> {{repeat_penalty|repeat_penalty}} pushes {{level}} toward unseen (often unreadable) words and alters {{sensitivity}} by shrinking positive score gaps or stretching negative ones.</p>
 `,
     },
+
+    {
+      id: 12,
+      mode: 'sampling',
+      widget: 'bars',
+      title: 'presence_penalty and frequency_penalty',
+      start: { w: 0.5, b: -2, x: 1, T: 1, presPenalty: 1.5, freqPenalty: 0, shift: 4, useCounts: true, countsMode: 'equal' },
+      sliders: ['x', 'presPenalty', 'freqPenalty'],
+      switches: ['countsMode'],
+      newTerms: ['presence_penalty', 'frequency_penalty'],
+      math: [
+        { title: 'Additive penalties (after repeat_penalty)', tex: 'z\'\'_i = z\'_i - \\T{frequency_penalty}{\\alpha_f}\\,c_i - \\T{presence_penalty}{\\alpha_p}\\,\\mathbf{1}[c_i > 0]', text: 'z\'\'_i = z\'_i - alpha_f * count_i - alpha_p * (count_i > 0)', note: 'Subtracting the same amount from both answer words leaves the gap between them unchanged.' },
+      ],
+      reading: `
+<h2>Subtract instead of divide</h2>
+<p>Think of a flat cover charge instead of a percentage tax. Applied after {{repeat_penalty|repeat_penalty}}, {{frequency_penalty}} subtracts \\(\\T{frequency_penalty}{\\alpha_f}\\) times how often the token appeared in the window, and {{presence_penalty}} subtracts \\(\\T{presence_penalty}{\\alpha_p}\\) once if it appeared at all.</p>
+<p>Keep the +4 shift, T = 1, and accept and reject seen once each:</p>
+<table class="work">
+<tr><th>offer, setting</th><th class="n">accept</th><th class="n">reject</th><th class="n">maybe</th><th class="n">well</th><th class="n">unreadable</th><th class="n">reject readable</th></tr>
+<tr><td>$1, presence 1.5</td><td class="n">6.4%</td><td class="n">28.7%</td><td class="n">47.4%</td><td class="n">17.4%</td><td class="n">64.8%</td><td class="n">81.8%</td></tr>
+<tr><td>$5, presence 1.5</td><td class="n">33.6%</td><td class="n">20.4%</td><td class="n">33.6%</td><td class="n">12.4%</td><td class="n">46.0%</td><td class="n">37.8%</td></tr>
+</table>
+<p>Unreadable replies surge (64.8% at $1), yet <b>{{sensitivity}} stays 44.0 points</b> (81.8% − 37.8%). Why? Subtracting 1.5 from both accept and reject shifts them together, leaving the gap between them untouched.</p>
+<p class="callout"><b>Watch out:</b> When accept and reject appeared a <b>different</b> number of times in the window, {{frequency_penalty}} hits the more-repeated word harder and tilts the choice. Flip <b>Recent counts</b> in Figure B to <b>accept 1x, reject 3x</b> and raise &alpha;_f.</p>
+
+<h2>Try these</h2>
+<ol class="steps">
+<li>Click [[set:{"x":1,"presPenalty":1.5,"freqPenalty":0,"countsMode":"equal"}|$1, presence 1.5]] then [[set:{"x":5,"presPenalty":1.5,"freqPenalty":0,"countsMode":"equal"}|$5, presence 1.5]]. <b>Why did sensitivity stay 44.0 points even though unreadable replies doubled?</b> Both accept and reject lost 1.5, so their relative odds stayed 81.8% and 37.8%.</li>
+<li>Click [[set:{"x":5,"presPenalty":0,"freqPenalty":0.5,"countsMode":"unequal"}|accept 1x, reject 3x with α_f = 0.5]]. <b>Why does reject drop here when presence_penalty left it alone?</b> Frequency penalty multiplies by count (reject loses 1.5 while accept loses 0.5), tilting {{level}} away from whichever word appeared more often.</li>
+</ol>
+<p class="callout"><b>In one sentence:</b> Equal subtraction leaves {{sensitivity}} alone while boosting unreadable replies, whereas unequal counts let {{frequency_penalty}} tilt {{level}} against the more-repeated word.</p>
+`,
+    },
   ];
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { LESSONS };

@@ -70,6 +70,8 @@
     repeat_last_n: { aka: 'last_n, penalty window', kind: 'symbol', sym: 'last_n', name: 'repeat_last_n window', label: 'repeat_last_n', lesson: 10, def: 'How many of the most recent tokens the penalties inspect. Setting it to 0 turns off repeat_penalty, frequency_penalty, and presence_penalty.' },
     repeat_penalty: { aka: 'theta, repetition penalty', kind: 'symbol', sym: 'θ', name: 'repeat_penalty', label: 'repeat_penalty (θ)', lesson: 11, def: 'θ is Greek theta. For tokens inside the window: if score > 0, divide by θ; if score <= 0, multiply by θ (llama.cpp rule). 1 = off. Keskar et al., 2019 (multiply rule is llama.cpp).' },
     score_shift: { aka: 'logit offset, +4 shift', label: 'base score shift', lesson: 11, def: 'Adding +4 to every score before penalties. By lesson 4, adding a constant changes no softmax probability until repeat_penalty divides positive scores instead of multiplying negative ones.' },
+    presence_penalty: { aka: 'alpha_p, presence', kind: 'symbol', sym: 'α_p', name: 'presence_penalty', label: 'presence_penalty (α_p)', lesson: 12, def: 'Subtract α_p once from any token that appeared at least once in the repeat_last_n window (0 = off). Applied after repeat_penalty.' },
+    frequency_penalty: { aka: 'alpha_f, frequency', kind: 'symbol', sym: 'α_f', name: 'frequency_penalty', label: 'frequency_penalty (α_f)', lesson: 12, def: 'Subtract α_f times the number of times a token appeared in the repeat_last_n window (0 = off). Applied after repeat_penalty.' },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = { GLOSSARY };
   else root.GLOSSARY = GLOSSARY;
