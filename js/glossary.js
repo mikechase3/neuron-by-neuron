@@ -53,8 +53,13 @@
     convergence: { label: 'convergence', lesson: 3, def: 'Training settling down: the loss stops falling noticeably. Here the decisions settle quickly; the weights keep growing slowly forever.' },
     overshoot: { label: 'overshooting', lesson: 3, def: 'With a large η, a step jumps past the low point of the loss, so the loss can rise before it falls.' },
     margin: { label: 'margin', lesson: 3, def: 'How far the boundary sits from the nearest examples. Trained long enough, this neuron puts its decision boundary halfway between $4 and $5, the widest margin.' },
-    softmax: { label: 'softmax', lesson: 9, def: 'Parked: turns several logits into probabilities that add to 1. How a language model scores every possible next word.' },
-    sampling: { label: 'sampling', lesson: 9, def: 'Parked: the "weighted die" that picks one choice from the probabilities. Temperature, top_p and top_k act here.' },
+    softmax: { label: 'softmax', lesson: 4, def: 'Turns a list of raw scores (logits) into probabilities that add to 1: p_i = e^(z_i / T) / sum of e^(z_j / T). With only two words (accept and reject at score 0), it matches lesson 1\'s sigmoid.' },
+    sampling: { label: 'sampling', lesson: 4, def: 'Picking one next word from the model\'s scores, like rolling a weighted die. Acts after the network finishes: weights w and bias b never change.' },
+    readable: { label: 'readable reply', lesson: 4, def: 'A reply the downstream program understands: here, "accept" or "reject". Only readable replies enter the rejection rate.' },
+    unreadable: { label: 'unreadable reply', lesson: 4, def: 'A reply a waiting program cannot parse as accept or reject: here, "maybe" or "well".' },
+    greedy: { label: 'greedy (T = 0)', lesson: 4, def: 'No roll at all: always pick the single highest-scoring word. Same answer every run.' },
+    level: { label: 'Level', lesson: 4, def: 'How often the model answers "reject" overall (its reject share among readable replies).' },
+    sensitivity: { label: 'Sensitivity', lesson: 4, def: 'How strongly the model responds to unfairness: the reject share at $1 minus the reject share at $5, in percentage points.' },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = { GLOSSARY };
   else root.GLOSSARY = GLOSSARY;

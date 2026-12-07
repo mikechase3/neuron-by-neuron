@@ -97,7 +97,7 @@
         { title: 'Update rule (weight)', tex: '\\T{update}{\\T{w}{w} \\leftarrow \\T{w}{w} - \\T{eta}{\\eta}\\,\\T{dldw}{\\dfrac{\\T{partial}{\\partial} \\T{loss}{L}}{\\T{partial}{\\partial} \\T{w}{w}}}}', text: 'w <- w - eta * dL/dw', note: '' },
         { title: 'Update rule (bias)', tex: '\\T{update}{\\T{b}{b} \\leftarrow \\T{b}{b} - \\T{eta}{\\eta}\\,\\T{dldb}{\\dfrac{\\T{partial}{\\partial} \\T{loss}{L}}{\\T{partial}{\\partial} \\T{b}{b}}}}', text: 'b <- b - eta * dL/db', note: '' },
         { group: 'rules', branch: 'algebra', title: 'Subtracting a negative', tex: 'a - (-c) = a + c', text: 'a - (-c) = a + c', note: 'Two minuses make a plus. The update w <- w - eta * gradient adds to w when the gradient is negative: 0.1 - 0.1 * (-2.48) = 0.1 + 0.248.' },
-        { title: 'Cross-entropy loss', tex: '\\T{loss}{L = -\\left[\\,\\T{y}{y} \\ln \\T{p}{p} + (1-\\T{y}{y})\\ln(1-\\T{p}{p})\\,\\right]}', text: 'L = -[y ln p + (1 - y) ln(1 - p)]', note: 'Lesson 4 explains it.' },
+        { title: 'Cross-entropy loss', tex: '\\T{loss}{L = -\\left[\\,\\T{y}{y} \\ln \\T{p}{p} + (1-\\T{y}{y})\\ln(1-\\T{p}{p})\\,\\right]}', text: 'L = -[y ln p + (1 - y) ln(1 - p)]', note: 'Lesson 16 explains it.' },
       ],
       reading: `
 <h2>From sliders to arithmetic</h2>
@@ -143,7 +143,7 @@
 <li>{{descent|Gradient descent}} <b>uses</b> them: it steps each parameter against its gradient.</li>
 </ul>
 <p>In a deep network, backpropagation is what does the heavy lifting: the chain runs back through every layer.</p>
-<p>Why the error comes out as exactly \\( \\T{error}{\\T{p}{p} - \\T{y}{y}} \\) needs one derivative of the {{loss}}. That's lesson 4.</p>
+<p>Why the error comes out as exactly \\( \\T{error}{\\T{p}{p} - \\T{y}{y}} \\) needs one derivative of the {{loss}}. That's lesson 16.</p>
 
 <h2>You wrote the labels</h2>
 <p>The neuron learns whatever the labels say. Your fair-split labels teach fairness. Reward it with the dollars it keeps instead, and the same arithmetic pushes it toward accepting everything, the equilibrium.</p>
@@ -194,6 +194,45 @@
 <p>[[set:{"w":0.1,"b":0,"eta":0.01,"tab":"code"}|η = 0.01]] slow: after 100 epochs the decision boundary is only at $2.95.</p>
 <p>[[set:{"w":0.1,"b":0,"eta":1,"tab":"code"}|η = 1]] big steps: the loss jumps from 0.577 to 3.76 after the first epoch ({{overshoot|overshooting}}). By 1,000 epochs it's at $4.48 with a loss near 0.001.</p>
 <p>For one neuron, a big η works out in the end. In big networks, too large an η can make training blow up, so picking η is a real decision.</p>
+`,
+    },
+    {
+      id: 4,
+      mode: 'sampling',
+      widget: 'bars',
+      title: 'From scores to one word',
+      start: { w: 0.5, b: -2, x: 8, T: 1 },
+      sliders: ['w', 'b', 'x'],
+      newTerms: ['softmax', 'sampling', 'readable', 'unreadable', 'greedy', 'level', 'sensitivity'],
+      math: [
+        { title: 'Four-word softmax', tex: '\\T{softmax}{\\T{p}{p_i} = \\dfrac{\\T{e}{e}^{\\T{z}{z_i}/T}}{\\sum_j \\T{e}{e}^{\\T{z}{z_j}/T}}}', text: 'p_i = exp(z_i / T) / sum_j exp(z_j / T)', note: 'At T = 0, no roll happens: the top score wins 100%.' },
+        { title: 'Two-word special case', tex: '\\dfrac{\\T{e}{e}^{\\T{z}{z}}}{\\T{e}{e}^{\\T{z}{z}} + \\T{e}{e}^0} = \\dfrac{1}{1 + \\T{e}{e}^{-\\T{z}{z}}} = \\T{sigmoid}{\\sigma}(\\T{z}{z})', text: 'e^z / (e^z + 1) = 1 / (1 + e^(-z)) = sigma(z)', note: 'With only accept (score z) and reject (score 0), softmax is lesson 1\'s sigmoid.' },
+        { group: 'rules', branch: 'algebra', title: 'Adding a constant changes nothing', tex: '\\dfrac{e^{z_i + c}}{\\sum_j e^{z_j + c}} = \\dfrac{e^c e^{z_i}}{e^c \\sum_j e^{z_j}} = \\dfrac{e^{z_i}}{\\sum_j e^{z_j}}', text: 'exp(z_i + c) / sum exp(z_j + c) = exp(z_i) / sum exp(z_j)', note: 'Adding the same constant c to every score multiplies numerator and denominator by e^c, which cancels. Lesson 11 uses this.' },
+      ],
+      reading: `
+<h2>After the network finishes</h2>
+<p>In lesson 2, training changed the weights {{w}} and bias {{b}}. From here on, <b>no weight or bias changes</b>: every {{sampling}} setting acts only on the finished {{logit|scores (logits)}}.</p>
+<p>Use the same responder (\\(\\T{w}{w} = 0.5,\\ \\T{b}{b} = -2\\)), now scoring four possible next words for offer \\(\\T{x}{x}\\):</p>
+<table class="work">
+<tr><th>word</th><th>score (logit)</th><th>at $8</th><th>for the program</th></tr>
+<tr><td class="ok"><b>accept</b></td><td class="n">z = w·x + b</td><td class="n">2</td><td>{{readable}}</td></tr>
+<tr><td class="bad"><b>reject</b></td><td class="n">0</td><td class="n">0</td><td>{{readable}}</td></tr>
+<tr><td class="unr"><b>maybe</b></td><td class="n">−1</td><td class="n">−1</td><td>{{unreadable}}</td></tr>
+<tr><td class="unr"><b>well</b></td><td class="n">−2</td><td class="n">−2</td><td>{{unreadable}}</td></tr>
+</table>
+<p>A program waiting for "accept" or "reject" cannot use "maybe" or "well": they are {{unreadable|unreadable replies}}.</p>
+
+<h2>A weighted die</h2>
+<p>Think of a four-sided weighted die. {{softmax|Softmax}} turns the four scores into face sizes that add to 100%, and one roll picks the reply. When \\(T = 0\\) there is no roll at all: the highest score wins every time ({{greedy}}).</p>
+<p>With only accept (score z) and reject (score 0), softmax gives \\(\\T{e}{e}^{\\T{z}{z}} / (\\T{e}{e}^{\\T{z}{z}} + 1) = \\T{sigmoid}{\\sigma}(\\T{z}{z})\\): the exact same probability as lesson 1's sigmoid.</p>
+
+<h2>Try these</h2>
+<ol class="steps">
+<li>Click [[set:{"w":0.5,"b":-2,"x":8}|at $8 (scores 2, 0, −1, −2)]], then press <b>Roll once</b> a few times. <b>Why does accept not win every roll?</b> Its score 2 turns into 83.1%, leaving 16.9% across the other three faces.</li>
+<li>Click [[set:{"x":1}|offer $1]] then [[set:{"x":5}|offer $5]]. <b>What are the two questions we track across lessons 4 to 15?</b> First, {{level}}: how often it rejects overall (81.8% of readable replies at $1). Second, {{sensitivity}}: how much that drops when the offer rises to $5 (81.8% − 37.8% = 44.0 points).</li>
+<li><b>What happens if we add +4 to every score?</b> Nothing changes in softmax, because a shared shift cancels out top and bottom (lesson 11 needs this).</li>
+</ol>
+<p class="callout"><b>In one sentence:</b> Softmax turns raw scores into a weighted die (matching lesson 1's sigmoid for two words), setting the baseline {{level}} and {{sensitivity}} before any sampling knob acts.</p>
 `,
     },
   ];
