@@ -43,6 +43,7 @@ code, pre, .mono { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace
 .reading p { margin: 6px 0; }
 .reading pre { background: var(--soft); padding: 8px; border-radius: 6px; font-size: 13px; overflow-x: auto; }
 .reading table.work { border-collapse: collapse; width: 100%; margin: 10px 0 20px; font-size: 14px; border: 2px solid var(--mut); }
+.reading table.work th { white-space: nowrap; }
 .reading table.work tr:first-child th { background: var(--soft); border-bottom: 2px solid var(--mut); }
 /* a line with a built-up fraction needs room above and below, or it runs into its neighbours */
 .reading p:has(.katex), .reading li:has(.katex) { line-height: 1.95; }
@@ -129,7 +130,9 @@ dl.terms dd { margin: 0 0 0 10px; }
 
 /* glossary drawer */
 .drawer { position: fixed; top: 46px; right: 0; bottom: 0; width: 520px; background: var(--panel); border-left: 1px solid var(--line); box-shadow: -6px 0 20px rgba(0,0,0,.15); overflow-y: auto; padding: 10px 14px; z-index: 40; }
-.drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.drawer-head { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.drawer-head input[type=search] { flex: 1; font: inherit; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); }
+.drawer .nomatch { color: var(--mut); font-size: 13px; }
 .drawer h3 { font-size: 13px; color: var(--mut); text-transform: uppercase; margin: 12px 0 4px; }
 
 /* figures: every lab panel has a letter so the page can be talked about ("Figure D") */
@@ -141,6 +144,7 @@ dl.terms dd { margin: 0 0 0 10px; }
 .key .kdot { width: 9px; height: 9px; border-radius: 50%; background: var(--acc2); }
 .key .kdash { height: 14px; border-left: 2px dotted var(--ref); }  /* vertical, like the line it names */
 .key .kthr { width: 16px; border-top: 1.5px dashed var(--mut); }
+.key .kpt { width: 6px; height: 6px; border-radius: 50%; background: var(--acc); }
 .key .kline { width: 16px; border-top: 2.5px solid var(--acc); }
 
 /* the right-hand lists */

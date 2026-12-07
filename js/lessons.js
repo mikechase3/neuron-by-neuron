@@ -16,7 +16,7 @@
       start: { w: 0.5, b: -2, x: 1, act: 'sigmoid', eta: 0.1, tab: 'table' },
       tabs: ['table'],
       sliders: ['w', 'b', 'x'],
-      newTerms: ['ultimatum', 'equilibrium', 'neuron', 'input', 'x', 'w', 'b', 'parameters', 'init', 'z', 'logit', 'threshold',
+      newTerms: ['ultimatum', 'equilibrium', 'fairness', 'neuron', 'input', 'x', 'w', 'b', 'parameters', 'init', 'z', 'logit', 'threshold',
                  'activation', 'sigmoid', 'e', 'negexp', 'p', 'preject', 'forward', 'fifty', 'linear', 'tanh', 'relu', 'hidden'],
       math: [
         { tex: '\\T{z}{z} = \\T{w}{w}\\cdot \\T{x}{x} + \\T{b}{b}', text: 'z = w*x + b', note: 'weighted sum' },
@@ -30,7 +30,7 @@
       reading: `
 <h2>The game</h2>
 <p>The {{ultimatum}}: a proposer splits a $10 pot and offers you {{x|x}} dollars. <b>Accept</b> and you get x. <b>Reject</b> and you both get $0.</p>
-<p>The game-theory answer is to accept any offer above $0, because something beats nothing (the {{equilibrium|subgame-perfect equilibrium}}). People don't play that way: they reject lowball offers.</p>
+<p>The game-theory answer is to accept any offer above $0, because something beats nothing (the {{equilibrium|subgame-perfect equilibrium}}). People don't play that way: they reject lowball offers, a pattern called {{fairness|inequity aversion}}.</p>
 
 <h2>The smallest network: one neuron</h2>
 <p><b>Figure A</b> (top of the middle column) shows it: one {{input}} node, one output node, and one arrow between them. Every arrow is a {{w|weight}}.</p>
@@ -59,9 +59,10 @@
 <p>First, observe what happens with [[set:{"w":0.5,"b":0}|no bias: b = 0]]. The 50/50 point is \\( -b/w = 0 \\), so the curve crosses 50% at $0 and every offer above $0 is already past it. The neuron is stuck switching at $0: it accepts any offer, even $1 (\\( z = 0.5 \\cdot 1 = 0.5 \\), so \\( p = 0.62 \\)). Only b can move the switch point away from $0.</p>
 <p>Second, observe what happens with [[set:{"w":0,"b":-2}|no weight: w = 0]]. Now \\( z = 0 \\cdot x + b = b \\) for every offer, so the offer never reaches the answer, and the curve is a flat line at \\( \\sigma(-2) = 0.12 \\). The neuron ignores the offer entirely. There is no 50/50 point to find, because \\( -b/w \\) would divide by zero.</p>
 
-<h2>Many right answers</h2>
-<p>To accept $5 or more, any \\( w > 0 \\) with \\( -b/w \\) between 4 and 5 (the dotted line between $4 and $5 in Figure D) works. There are infinitely many correct pairs, and training finds one of them.</p>
-<p>[[set:{"w":0.5,"b":-2.25}|w = 0.5, b = −2.25]] [[set:{"w":2,"b":-9}|w = 2, b = −9 (sharper)]] [[set:{"w":0.6,"b":-3}|w = 0.6, b = −3 ($5 is exactly 50/50)]]</p>
+<h2>Many settings, the same decisions</h2>
+<p>Suppose we want a responder that accepts a fair split: $5 or more, and rejects less. That is a fairness rule we chose (lesson 2 uses it as its labels), not the game-theory answer from the first section, which is to accept everything.</p>
+<p>Many pairs of w and b make the neuron behave that way. Any \\( w > 0 \\) with \\( -b/w \\) between 4 and 5 puts the decision boundary between $4 and $5 (the dotted line in Figure D), and training finds one of them. Try three:</p>
+<p>[[set:{"w":0.5,"b":-2.25}|w = 0.5, b = −2.25]] puts the boundary at $4.50. [[set:{"w":2,"b":-9}|w = 2, b = −9]] puts it at $4.50 too, but switches more sharply. [[set:{"w":0.6,"b":-3}|w = 0.6, b = −3]] puts it at exactly $5, so the neuron is undecided at $5.</p>
 
 <h2>Other activation functions</h2>
 <p>Click a tile in <b>Figure B</b>: {{linear}}, sigmoid, {{tanh}}, {{relu}}. Only sigmoid's output is a probability.</p>
@@ -97,7 +98,7 @@
       ],
       reading: `
 <h2>From sliders to arithmetic</h2>
-<p>In lesson 1 you trained the neuron yourself, dragging w and b until the curve looked right. Training does the same thing by arithmetic, one example at a time.</p>
+<p>In lesson 1 you trained the neuron yourself, dragging w and b until the curve switched where you wanted. Training does the same thing by arithmetic, one example at a time.</p>
 
 <h2>Four new pieces</h2>
 <table class="work">
@@ -112,7 +113,7 @@
 <h2>Step 1: offer $8, target y = 1</h2>
 <p>[[set:{"w":0.1,"b":0,"x":8,"eta":0.1,"tab":"train"}|set w = 0.1, b = 0, offer $8]] then press <b>1 step on this x</b> in the Train tab (Figure E) to check each line.</p>
 <ol class="steps">
-<li><b>Forward:</b> \\( z = 0.1\\cdot 8 + 0 = 0.80 \\), so \\( p = \\sigma(0.80) = 0.690 \\). It leans the right way but isn't sure.</li>
+<li><b>Forward:</b> \\( z = 0.1\\cdot 8 + 0 = 0.80 \\), so \\( p = \\sigma(0.80) = 0.690 \\). It leans toward the target (accept) but isn't sure.</li>
 <li><b>Error:</b> \\( p - y = 0.690 - 1 = -0.310 \\). Negative, so p should go up.</li>
 <li><b>Gradients:</b> \\( \\dfrac{\\partial L}{\\partial w} = (p-y)\\,x = -0.310 \\times 8 = −2.48 \\) and \\( \\dfrac{\\partial L}{\\partial b} = p - y = -0.310 \\).</li>
 <li><b>Update:</b> \\( w \\leftarrow 0.1 - 0.1 \\times (-2.48) = \\) <b>0.348</b> and \\( b \\leftarrow 0 - 0.1 \\times (-0.310) = \\) <b>0.031</b>.</li>
@@ -123,7 +124,7 @@
 <h2>Step 2: offer $2, target y = 0</h2>
 <p>[[set:{"x":2}|now offer $2]] (keep the new w and b) and press <b>1 step on this x</b> again.</p>
 <ol class="steps">
-<li>\\( z = 0.348\\cdot 2 + 0.031 = 0.727 \\), so \\( p = 0.674 \\): it wrongly leans accept.</li>
+<li>\\( z = 0.348\\cdot 2 + 0.031 = 0.727 \\), so \\( p = 0.674 \\): it leans accept, against its target (reject).</li>
 <li>Error: \\( p - y = +0.674 \\). Positive, so p should go down.</li>
 <li>\\( w \\leftarrow 0.348 - 0.1\\times(0.674\\times 2) = \\) <b>0.213</b> and \\( b \\leftarrow 0.031 - 0.1\\times 0.674 = \\) <b>−0.036</b>. The bias went negative on its own.</li>
 <li>\\( p(\\$2) \\) went from 0.674 to 0.60.</li>
@@ -179,7 +180,7 @@
 <tr><td>147</td><td class="n"></td><td class="n"></td><td class="n">$4.00</td><td class="n"></td></tr>
 <tr><td>10,000</td><td class="n">6.56</td><td class="n">−29.37</td><td class="n">$4.48</td><td class="n">0.007</td></tr>
 </table>
-<p>After 100 epochs, $4 is still accepted even though its label says reject. Epoch 147 is the first with all 11 decisions right.</p>
+<p>After 100 epochs, $4 is still accepted even though its label says reject. Epoch 147 is the first with all 11 decisions matching their labels.</p>
 
 <h2>Where it ends up</h2>
 <p>The 50/50 point creeps toward <b>$4.50</b>, halfway between the last reject ($4) and the first accept ($5). That's the boundary farthest from both, the widest {{margin}}.</p>

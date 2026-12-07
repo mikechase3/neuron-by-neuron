@@ -10,7 +10,7 @@
   const SLIDERS = [
     { key: 'w', term: 'w', name: 'weight', group: 'Parameters (trained)', min: -3, max: 3, step: 0.01, d: 2 },
     { key: 'b', term: 'b', name: 'bias', group: 'Parameters (trained)', min: -6, max: 6, step: 0.01, d: 2 },
-    { key: 'x', term: 'x', name: 'offer ($)', group: 'Input (you choose)', min: 0, max: 10, step: 1, d: 0, money: true },
+    { key: 'x', term: 'x', name: 'offer ($)', group: 'Input (the offer)', min: 0, max: 10, step: 1, d: 0, money: true },
     { key: 'eta', term: 'eta', label: 'η', name: 'learning rate', group: 'Training setting (hyperparameter)', min: 0.01, max: 1, step: 0.01, d: 2 },
   ];
 
@@ -45,15 +45,14 @@
       <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
       <g style="color:var(--mut)" stroke="currentColor" fill="none" stroke-width="1.5">
         <circle cx="60" cy="62" r="34"/><rect x="230" y="30" width="190" height="64" rx="8"/><rect x="545" y="30" width="200" height="64" rx="8"/>
-        <line x1="94" y1="62" x2="228" y2="62" marker-end="url(#ar)"/><line x1="420" y1="62" x2="543" y2="62" marker-end="url(#ar)"/>
-        <line x1="325" y1="135" x2="325" y2="96" marker-end="url(#ar)"/></g>
+        <line x1="94" y1="62" x2="228" y2="62" marker-end="url(#ar)"/><line x1="420" y1="62" x2="543" y2="62" marker-end="url(#ar)"/></g>
       <text x="60" y="58" text-anchor="middle" font-size="16" data-term="x">x</text>
       <text x="60" y="78" text-anchor="middle" font-size="13">$${state.x}</text>
       <text x="60" y="112" text-anchor="middle" font-size="11" data-term="input">INPUT (offer)</text>
       <text x="160" y="54" text-anchor="middle" font-size="13" style="fill:var(--acc)" data-term="w">w = ${R.fmt(state.w)}</text>
+      <text x="160" y="82" text-anchor="middle" font-size="13" style="fill:var(--acc)" data-term="b">+ b = ${R.fmt(state.b)}</text>
       <text x="325" y="56" text-anchor="middle" font-size="14" data-term="z">z = w·x + b</text>
       <text x="325" y="78" text-anchor="middle" font-size="13">= ${R.fmt(z)}</text>
-      <text x="325" y="148" text-anchor="middle" font-size="13" style="fill:var(--acc2)" data-term="b">b = ${R.fmt(state.b)}</text>
       <text x="482" y="54" text-anchor="middle" font-size="13" data-term="${state.act === 'sigmoid' ? 'sigmoid' : state.act}">${sym}</text>
       <text x="645" y="56" text-anchor="middle" font-size="14" data-term="${A.probability ? 'p' : 'activation'}">${outLabel}</text>
       <text x="645" y="78" text-anchor="middle" font-size="13">= ${R.fmt(a)} ${accepts(a) ? 'accept' : 'reject'}</text>
@@ -163,6 +162,7 @@
       <line x1="${L}" y1="${Y(A.threshold)}" x2="${Rr}" y2="${Y(A.threshold)}" stroke="var(--mut)" stroke-dasharray="4 4"/>
       ${ffLine}${ticks}${yt}
       <path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>
+      ${N.OFFERS.map((o) => `<circle class="pt" cx="${X(o)}" cy="${Math.max(T, Math.min(B, Y(out(o).a)))}" r="3" fill="var(--acc)" stroke="var(--panel)" stroke-width="1"/>`).join('')}
       <circle cx="${X(state.x)}" cy="${Math.max(T, Math.min(B, Y(cur)))}" r="5.5" fill="var(--acc2)"/>
       <text x="${(L + Rr) / 2}" y="${B + 36}" font-size="12" text-anchor="middle" data-term="x">Offer to the responder ($ of a $10 pot)</text>
       <text x="12" y="${(T + B) / 2}" font-size="12" text-anchor="middle" transform="rotate(-90 12 ${(T + B) / 2})" data-term="${A.probability ? 'p' : 'activation'}">${ylab}</text>`;
@@ -171,7 +171,8 @@
     $('curve-key').innerHTML = `<span><i class="kdot"></i> current offer ($${state.x})</span>` +
       (bnd ? `<span><i class="kdash"></i> <span class="t" data-term="fifty">decision boundary</span> (${bnd})</span>` : '') +
       `<span><i class="kthr"></i> <span class="t" data-term="threshold">decision threshold</span> (accept if ${A.probability ? 'p' : 'a'} ≥ ${A.threshold})</span>` +
-      `<span><i class="kline"></i> the neuron's output</span>`;
+      `<span><i class="kline"></i> the neuron's output</span>` +
+      `<span><i class="kpt"></i> the whole-dollar offers, $0 to $10</span>`;
   }
 
   // ---------- tabs ----------
@@ -195,7 +196,7 @@
     $('tab-table').innerHTML = `<table class="grid"><thead><tr><th>offer x</th><th class="n">z</th>` +
       (state.act === 'sigmoid' ? `<th class="n">e<sup>−z</sup></th>` : '') +
       `<th class="n">${A.probability ? 'p = σ(z)' : 'a(z)'}</th><th>leans</th>` +
-      (lab ? `<th class="n"><span class="t" data-term="y">target y</span></th><th>right?</th>` : '') + `</tr></thead><tbody>${rows}</tbody></table>`;
+      (lab ? `<th class="n"><span class="t" data-term="y">target y</span></th><th>matches y?</th>` : '') + `</tr></thead><tbody>${rows}</tbody></table>`;
   }
 
   function train() {

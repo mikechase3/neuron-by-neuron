@@ -85,11 +85,18 @@
   }
 
   // ---------- glossary drawer ----------
-  function glossary() {
+  // Search looks at the label, the symbol and its name, the definition and the "aka" names.
+  const searchText = (g) => [g.label, g.sym, g.name, g.def, g.aka].filter(Boolean).join(' ').toLowerCase();
+  function glossary(query = '') {
+    const q = query.trim().toLowerCase();
     const byLesson = {};
-    for (const [id, g] of Object.entries(GLOSSARY)) (byLesson[g.lesson] = byLesson[g.lesson] || []).push([id, g]);
-    $('glossary-body').innerHTML = Object.keys(byLesson).sort((a, b) => a - b).map((n) =>
+    for (const [id, g] of Object.entries(GLOSSARY)) {
+      if (q && !searchText(g).includes(q)) continue;
+      (byLesson[g.lesson] = byLesson[g.lesson] || []).push([id, g]);
+    }
+    const html = Object.keys(byLesson).sort((a, b) => a - b).map((n) =>
       `<h3>${Number(n) > 8 ? 'Parked for later' : 'Lesson ' + n}</h3>` + termLists(byLesson[n], false)).join('');
+    $('glossary-body').innerHTML = html || `<p class="nomatch">Nothing matches "${R.esc(query)}".</p>`;
   }
 
   // ---------- debug mode (author view; the page is for students without it) ----------
@@ -121,11 +128,13 @@
     setDebug(was === '1', false);
     $('debug-toggle').addEventListener('change', (e) => setDebug(e.target.checked, true));
     Lab.onRender(debugReadout);
-    $('open-glossary-2').addEventListener('click', (e) => { e.preventDefault(); $('glossary').hidden = false; });
+    $('open-glossary-2').addEventListener('click', (e) => { e.preventDefault(); openGlossary(true); });
     $('prev').addEventListener('click', () => { const i = LESSONS.indexOf(cur); if (i > 0) location.hash = '#/' + LESSONS[i - 1].id; });
     $('next').addEventListener('click', () => { const i = LESSONS.indexOf(cur); if (i < LESSONS.length - 1) location.hash = '#/' + LESSONS[i + 1].id; });
     $('reset-lesson').addEventListener('click', resetToStart);
-    $('open-glossary').addEventListener('click', () => { $('glossary').hidden = !$('glossary').hidden; });
+    const openGlossary = (on) => { $('glossary').hidden = !on; if (on) $('glossary-search').focus(); };
+    $('open-glossary').addEventListener('click', () => openGlossary($('glossary').hidden));
+    $('glossary-search').addEventListener('input', (e) => glossary(e.target.value));
     $('close-glossary').addEventListener('click', () => { $('glossary').hidden = true; });
     $('reading').addEventListener('click', (e) => {
       const b = e.target.closest('button.try'); if (!b) return;

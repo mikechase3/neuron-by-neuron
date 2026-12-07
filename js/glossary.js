@@ -1,5 +1,6 @@
 // Every term and symbol the lessons use. One source: hover callouts, the "new terms" list and the
 // glossary drawer all read this. lesson = where it is introduced.
+// aka: other names people search for (shown nowhere; only the Glossary search reads it).
 // kind: 'symbol' marks a variable or mathematical symbol (listed apart from the words). A symbol has
 //   sym (what is drawn), name (what it is called), and optionally sort (where it files alphabetically).
 (function (root) {
@@ -7,6 +8,7 @@
   const GLOSSARY = {
     ultimatum: { label: 'Ultimatum Game', lesson: 1, def: 'A proposer splits a $10 pot and offers the responder x dollars. Accept: the responder gets x, the proposer the rest. Reject: both get $0.' },
     equilibrium: { label: 'equilibrium (subgame-perfect)', lesson: 1, def: 'The game-theory answer for a purely self-interested responder: accept any offer above $0, because something beats nothing. Real people reject unfair offers.' },
+    fairness: { label: 'inequity aversion', lesson: 1, aka: 'fairness, fair split, fairness norm', def: 'Disliking unequal outcomes enough to give something up to avoid them. It is why people reject low offers in the Ultimatum Game: they give up a sure dollar to turn down an unfair split. The fair-split rule used as the labels in lesson 2 stands in for it.' },
     neuron: { label: 'neuron (node)', lesson: 1, def: 'One unit: multiplies each input by a weight, adds a bias, then applies an activation function.' },
     input: { label: 'input', lesson: 1, def: 'What the neuron is given: here the offer x, $0 to $10. Training never changes it.' },
     x: { kind: 'symbol', sym: 'x', name: 'input (the offer)', label: 'x', lesson: 1, def: 'The input: the offer to the responder, in dollars out of a $10 pot. You choose it; training never changes it.' },
@@ -14,16 +16,16 @@
     b: { kind: 'symbol', sym: 'b', name: 'bias', label: 'bias b', lesson: 1, def: 'A constant added to the weighted sum. It slides the switch point left or right: with w fixed, the 50/50 point is at x = −b / w, so a more negative b needs a bigger offer before the neuron leans accept. Trained, like w.' },
     parameters: { label: 'parameters', lesson: 1, def: 'All the weights and biases: the numbers training changes. This neuron has 2. A "7B" language model has about 7 billion.' },
     init: { label: 'initialization', lesson: 1, def: 'Before training, weights and biases start as small random numbers. Training then nudges them.' },
-    z: { kind: 'symbol', sym: 'z', name: 'weighted sum', label: 'weighted sum z', lesson: 1, def: 'z = w·x + b, the score before the activation (the "pre-activation"). At the output layer of a language model this raw score is called a logit.' },
+    z: { aka: 'pre-activation, score', kind: 'symbol', sym: 'z', name: 'weighted sum', label: 'weighted sum z', lesson: 1, def: 'z = w·x + b, the score before the activation (the "pre-activation"). At the output layer of a language model this raw score is called a logit.' },
     logit: { label: 'logit', lesson: 1, def: 'The raw score at a network\'s output, before it becomes a probability. A language model produces one logit per word in its vocabulary.' },
     activation: { label: 'activation function', lesson: 1, def: 'The function each node applies to its z: a(z). Written generically as a(z), f(z) or φ(z); sigmoid has its own symbol σ; tanh and ReLU go by name.' },
     sigmoid: { label: 'sigmoid σ', lesson: 1, def: 'σ(z) = 1 / (1 + e^(−z)). Squashes any z into 0 to 1. σ(0) = 0.5; large positive z gives about 1; large negative z about 0.' },
     e: { label: 'e', lesson: 1, def: 'Euler\'s number, about 2.718. e^(−z) means 1 / e^z.' },
-    negexp: { label: 'negative exponent', lesson: 1, def: 'Flip it: a^(−n) = 1 / a^n. 4^(−2) = 1/16, e^(−3) = 1/e³ ≈ 0.05. Not the same as a fraction exponent: a^(1/n) is the nth root, 16^(1/2) = 4.' },
-    p: { kind: 'symbol', sym: 'p', name: 'P(accept)', label: 'p = P(accept)', lesson: 1, def: 'The sigmoid\'s output, read as the probability the neuron accepts: p = σ(z). p > 0.5 exactly when z > 0.' },
+    negexp: { label: 'negative exponent', lesson: 1, aka: 'flip, reciprocal, one over', def: 'Flip it: a^(−n) = 1 / a^n. 4^(−2) = 1/16, e^(−3) = 1/e³ ≈ 0.05. Not the same as a fraction exponent: a^(1/n) is the nth root, 16^(1/2) = 4.' },
+    p: { aka: 'probability, output, activation', kind: 'symbol', sym: 'p', name: 'P(accept)', label: 'p = P(accept)', lesson: 1, def: 'The sigmoid\'s output, read as the probability the neuron accepts: p = σ(z). p > 0.5 exactly when z > 0.' },
     preject: { label: 'P(reject)', lesson: 1, def: 'The probability of rejecting: 1 − p. With one output node, the two always add to 1.' },
     forward: { label: 'forward pass', lesson: 1, def: 'Running an input through the network to get an output, with the parameters held fixed. Nothing is learned.' },
-    fifty: { label: 'decision boundary (the 50/50 point)', lesson: 1, def: 'The offer where p = 0.5, i.e. z = 0, so x = −b / w. Below it the neuron leans reject, above it accept. In machine learning this is called the decision boundary. It is the dotted vertical line in Figure D.' },
+    fifty: { label: 'decision boundary (the 50/50 point)', lesson: 1, aka: '50/50 point, switch point, undecided', def: 'The offer where p = 0.5, i.e. z = 0, so x = −b / w. Below it the neuron leans reject, above it accept. In machine learning this is called the decision boundary. It is the dotted vertical line in Figure D.' },
     threshold: { label: 'decision threshold', lesson: 1, def: 'The output level at or above which the neuron accepts: p ≥ 0.5 for the sigmoid (tanh uses 0). It is the dashed grey horizontal line in Figure D. Where the curve crosses it is the decision boundary.' },
     hidden: { label: 'hidden layer', lesson: 1, def: 'Nodes between the input and the output. "Deep" means many hidden layers. Each node: a weighted sum of the layer before, plus a bias, then an activation.' },
     linear: { label: 'linear (no activation)', lesson: 1, def: 'a(z) = z: no squashing. Not a probability. Stacked layers with no activation collapse into one straight line, so depth buys nothing.' },
@@ -32,10 +34,10 @@
     y: { kind: 'symbol', sym: 'y', name: 'target (label)', label: 'target y (label)', lesson: 2, def: 'The answer we want for an example. Not part of the network: it is what the output p is compared to. Here y = 1 (accept) if x ≥ 5, else 0.' },
     label: { label: 'label rule', lesson: 2, def: 'How each example\'s target is decided. Lesson 2 uses a fair-split rule: accept $5 or more.' },
     error: { label: 'error signal p − y', lesson: 2, def: 'How far off the output was, and in which direction. Negative: it should have been higher. Positive: lower. It is ∂L/∂z for sigmoid with cross-entropy loss.' },
-    loss: { kind: 'symbol', sym: 'L', name: 'loss', label: 'loss L', lesson: 2, def: 'One number for how wrong the network is. Here cross-entropy: L = −[y ln p + (1 − y) ln(1 − p)]. Training lowers it.' },
+    loss: { aka: 'cost, error function', kind: 'symbol', sym: 'L', name: 'loss', label: 'loss L', lesson: 2, def: 'One number for how wrong the network is. Here cross-entropy: L = −[y ln p + (1 − y) ln(1 − p)]. Training lowers it.' },
     gradient: { label: 'gradient', lesson: 2, def: 'How much the loss changes when you nudge a parameter: ∂L/∂w and ∂L/∂b. A direction and a size, NOT the new value of the parameter.' },
     partial: { kind: 'symbol', sym: '∂', name: 'partial', sort: 'del', label: '∂ (partial)', lesson: 2, def: 'Read "partial" or "del". ∂L/∂w: how L changes when only w moves, everything else held still.' },
-    eta: { kind: 'symbol', sym: 'η', name: 'learning rate', label: 'learning rate η', lesson: 2, def: 'η is the Greek letter eta ("AY-tuh"). How big a step to take against the gradient. Too small: slow. Too big: overshoots.' },
+    eta: { aka: 'eta, step size, alpha', kind: 'symbol', sym: 'η', name: 'learning rate', label: 'learning rate η', lesson: 2, def: 'η is the Greek letter eta ("AY-tuh"). How big a step to take against the gradient. Too small: slow. Too big: overshoots.' },
     update: { label: 'update rule', lesson: 2, def: 'w ← w − η·∂L/∂w and b ← b − η·∂L/∂b. Step against the gradient, scaled by η.' },
     descent: { label: 'gradient descent', lesson: 2, def: 'Repeatedly stepping every parameter against its gradient to walk the loss downhill. Uses the gradients that backpropagation computes.' },
     backprop: { label: 'backpropagation', lesson: 2, def: 'Computing every gradient by passing the error backwards from the output through each layer with the chain rule. Every training step does it.' },
