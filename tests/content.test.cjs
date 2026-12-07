@@ -18,7 +18,8 @@ for (const L of LESSONS) {
   check(`lesson ${L.id}: no HTML entities inside math (KaTeX shows them as red text)`, inMath.length === 0, inMath.join(' | '));
   check(`lesson ${L.id}: sliders are real`, Array.isArray(L.sliders) && L.sliders.length > 0 && L.sliders.every((k) => SLIDER_KEYS.includes(k)), L.sliders);
   check(`lesson ${L.id}: every new term is introduced in this lesson`, L.newTerms.every((id) => GLOSSARY[id] && GLOSSARY[id].lesson === L.id), L.newTerms.filter((id) => !GLOSSARY[id] || GLOSSARY[id].lesson !== L.id).join(','));
-  check(`lesson ${L.id}: algebra rows have a title and a note`, L.math.filter((m) => m.group === 'algebra').every((m) => m.title && m.note), 'incomplete');
+  check(`lesson ${L.id}: rules rows have a title, a note and a branch (algebra or calculus)`, L.math.filter((m) => m.group === 'rules').every((m) => m.title && m.note && ['algebra', 'calculus'].includes(m.branch)), 'incomplete');
+  check(`lesson ${L.id}: no old group name left`, !L.math.some((m) => m.group === 'algebra'), 'old name');
 }
 const syms = Object.entries(GLOSSARY).filter(([, g]) => g.kind === 'symbol');
 check('every symbol has sym and name', syms.every(([, g]) => g.sym && g.name), syms.filter(([, g]) => !g.sym || !g.name).map(([id]) => id).join(','));

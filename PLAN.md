@@ -27,8 +27,8 @@ training, the loop as code, the loss, and a hidden layer.
   function, C controls, D output for every offer, E tabs. The reading names them ("Figure D").
   Figure C groups its sliders as Parameters (trained: w, b), Input (x) and Training setting
   (hyperparameter: η); a slider shows only in the lesson that teaches it (`sliders` in `lessons.js`).
-- **Right column:** the math list keeps a lesson's algebra rules (`group: 'algebra'`) in a collapsed
-  "Algebra basics" box. "New in this lesson" lists symbols first (`kind: 'symbol'` in `glossary.js`), then
+- **Right column:** the math list keeps a lesson's rules (`group: 'rules'`, tagged `branch: 'algebra'` or
+  `'calculus'`) in a collapsed "Math rules used here" box. "New in this lesson" lists symbols first (`kind: 'symbol'` in `glossary.js`), then
   the terms A to Z. The Glossary drawer is the full dictionary.
 - **Debug mode:** header checkbox, saved in localStorage. Author view only: live state, term-id check,
   term ids in callouts, and R/M handles for reading sections and math rows. Off for students.

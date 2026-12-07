@@ -4,7 +4,7 @@
 //   [[set:{json}|button text]]  a button that sets the lab (w, b, x, act, eta, tab)
 // Figures in the lab are lettered: A the neuron, B activation function, C controls, D output curve, E tabs.
 // sliders: which sliders this lesson shows (a slider appears in the lesson that teaches it).
-// math rows with group: 'algebra' go in the collapsed "Algebra basics" box.
+// math rows with group: 'rules' go in the collapsed "Math rules used here" box; branch: 'algebra' or 'calculus' tags each one.
 // Dollar signs are plain text (no $...$ math), so offers like $8 are safe.
 (function (root) {
   'use strict';
@@ -24,8 +24,8 @@
         { tex: '\\T{p}{p} = \\sigma(z) = P(\\text{accept})', text: 'p = sigma(z) = P(accept)', note: 'the output' },
         { tex: '\\T{preject}{P(\\text{reject})} = 1 - p', text: 'P(reject) = 1 - p', note: '' },
         { tex: '\\T{fifty}{z = 0} \\iff x = -\\dfrac{b}{w}', text: '50/50 point: z = 0, so x = -b / w', note: 'the offer where it is 50/50: b slides it, w sets the steepness there' },
-        { group: 'algebra', title: 'Negative exponent rule', tex: '\\T{negexp}{a^{-n}} = \\dfrac{1}{a^{n}}', text: 'a^(-n) = 1 / a^n', note: 'A negative exponent means "one over". The sigmoid uses it: e^(-z) = 1 / e^z, and e^(-3) = 1 / e^3 ≈ 0.05.' },
-        { group: 'algebra', title: 'Fractional exponent rule (a root)', tex: 'a^{1/n} = \\sqrt[n]{a}', text: 'a^(1/n) = the nth root of a', note: 'A fractional exponent means a root: 16^(1/2) = 4. Easy to mix up with the rule above (this lesson does not use it).' },
+        { group: 'rules', branch: 'algebra', title: 'Negative exponent rule', tex: '\\T{negexp}{a^{-n}} = \\dfrac{1}{a^{n}}', text: 'a^(-n) = 1 / a^n', note: 'A negative exponent means "one over". The sigmoid uses it: e^(-z) = 1 / e^z, and e^(-3) = 1 / e^3 ≈ 0.05.' },
+        { group: 'rules', branch: 'algebra', title: 'Fractional exponent rule (a root)', tex: 'a^{1/n} = \\sqrt[n]{a}', text: 'a^(1/n) = the nth root of a', note: 'A fractional exponent means a root: 16^(1/2) = 4. Easy to mix up with the rule above (this lesson does not use it).' },
       ],
       reading: `
 <h2>The game</h2>
@@ -95,7 +95,7 @@
         { tex: '\\dfrac{\\partial L}{\\partial b} = \\dfrac{\\partial L}{\\partial z}\\cdot\\T{dzdb}{\\dfrac{\\partial z}{\\partial b}} = (p - y)\\cdot 1', text: 'dL/db = dL/dz * dz/db = (p - y) * 1', note: '' },
         { tex: '\\T{update}{w \\leftarrow w - \\T{eta}{\\eta}\\,\\dfrac{\\partial L}{\\partial w}}', text: 'w <- w - eta * dL/dw', note: 'update rule' },
         { tex: 'b \\leftarrow b - \\eta\\,\\dfrac{\\partial L}{\\partial b}', text: 'b <- b - eta * dL/db', note: '' },
-        { group: 'algebra', title: 'Subtracting a negative', tex: 'a - (-c) = a + c', text: 'a - (-c) = a + c', note: 'Two minuses make a plus. The update w <- w - eta * gradient adds to w when the gradient is negative: 0.1 - 0.1 * (-2.48) = 0.1 + 0.248.' },
+        { group: 'rules', branch: 'algebra', title: 'Subtracting a negative', tex: 'a - (-c) = a + c', text: 'a - (-c) = a + c', note: 'Two minuses make a plus. The update w <- w - eta * gradient adds to w when the gradient is negative: 0.1 - 0.1 * (-2.48) = 0.1 + 0.248.' },
         { tex: '\\T{loss}{L} = -\\left[\\,y \\ln p + (1-y)\\ln(1-p)\\,\\right]', text: 'L = -[y ln p + (1 - y) ln(1 - p)]', note: 'cross-entropy loss (lesson 4 explains it)' },
       ],
       reading: `

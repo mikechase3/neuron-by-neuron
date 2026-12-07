@@ -36,27 +36,42 @@
   const onExternalChange = (f) => listeners.push(f);
 
   // ---------- diagram ----------
+  // The z box shows the formula with symbols, then the same formula with the numbers put in, then the answer.
+  // The activation's own arithmetic is a hover (data-tip) on the output box, so the figure stays short.
+  const pn = (v) => (v < 0 ? '(' + R.fmt(v) + ')' : R.fmt(v));
+  function activationTip(z, a) {
+    const e = Math.exp(-z);
+    if (state.act === 'sigmoid') return `σ(${R.fmt(z)}) = 1 / (1 + e^${R.fmt(-z)}) = 1 / (1 + ${e > 9999 ? 'a huge number' : R.fmt(e)}) = ${R.fmt(a)}`;
+    if (state.act === 'tanh') return `tanh(${R.fmt(z)}) = ${R.fmt(a)}`;
+    if (state.act === 'relu') return `ReLU(${R.fmt(z)}) = max(0, ${R.fmt(z)}) = ${R.fmt(a)}`;
+    return `a = z = ${R.fmt(a)}`;
+  }
   function diagram() {
     const A = actOf(), { z, a } = out(state.x);
     const sym = state.act === 'sigmoid' ? 'σ' : state.act === 'linear' ? 'none' : A.symbol;
     const outLabel = state.act === 'sigmoid' ? 'p = σ(z)' : state.act === 'linear' ? 'a = z' : `a = ${A.symbol}(z)`;
     const outWhat = A.probability ? 'OUTPUT: P(accept)' : 'OUTPUT: a(z), not a probability';
+    const tip = R.esc(activationTip(z, a));
     $('diagram').innerHTML = `
       <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
       <g style="color:var(--mut)" stroke="currentColor" fill="none" stroke-width="1.5">
-        <circle cx="60" cy="62" r="34"/><rect x="230" y="30" width="190" height="64" rx="8"/><rect x="545" y="30" width="200" height="64" rx="8"/>
-        <line x1="94" y1="62" x2="228" y2="62" marker-end="url(#ar)"/><line x1="420" y1="62" x2="543" y2="62" marker-end="url(#ar)"/></g>
-      <text x="60" y="58" text-anchor="middle" font-size="16" data-term="x">x</text>
-      <text x="60" y="78" text-anchor="middle" font-size="13">$${state.x}</text>
-      <text x="60" y="112" text-anchor="middle" font-size="11" data-term="input">INPUT (offer)</text>
-      <text x="160" y="54" text-anchor="middle" font-size="13" style="fill:var(--acc)" data-term="w">w = ${R.fmt(state.w)}</text>
-      <text x="160" y="82" text-anchor="middle" font-size="13" style="fill:var(--acc)" data-term="b">+ b = ${R.fmt(state.b)}</text>
-      <text x="325" y="56" text-anchor="middle" font-size="14" data-term="z">z = w·x + b</text>
-      <text x="325" y="78" text-anchor="middle" font-size="13">= ${R.fmt(z)}</text>
-      <text x="482" y="54" text-anchor="middle" font-size="13" data-term="${state.act === 'sigmoid' ? 'sigmoid' : state.act}">${sym}</text>
-      <text x="645" y="56" text-anchor="middle" font-size="14" data-term="${A.probability ? 'p' : 'activation'}">${outLabel}</text>
-      <text x="645" y="78" text-anchor="middle" font-size="13">= ${R.fmt(a)} ${accepts(a) ? 'accept' : 'reject'}</text>
-      <text x="645" y="112" text-anchor="middle" font-size="11">${outWhat}</text>`;
+        <circle cx="60" cy="70" r="34"/><rect x="225" y="18" width="200" height="104" rx="8"/>
+        <line x1="94" y1="70" x2="223" y2="70" marker-end="url(#ar)"/><line x1="325" y1="160" x2="325" y2="124" marker-end="url(#ar)"/>
+        <g data-tip="${tip}"><line x1="425" y1="70" x2="543" y2="70" marker-end="url(#ar)"/><rect x="545" y="38" width="200" height="64" rx="8"/></g></g>
+      <text x="60" y="66" text-anchor="middle" font-size="16" data-term="x">x</text>
+      <text x="60" y="86" text-anchor="middle" font-size="13">$${state.x}</text>
+      <text x="60" y="120" text-anchor="middle" font-size="11" data-term="input">INPUT (offer)</text>
+      <text x="160" y="62" text-anchor="middle" font-size="13" style="fill:var(--acc)" data-term="w">w = ${R.fmt(state.w)}</text>
+      <text x="325" y="42" text-anchor="middle" font-size="14" data-term="z">z = w·x + b</text>
+      <line x1="241" y1="52" x2="409" y2="52" stroke="var(--line)" stroke-width="1"/>
+      <text x="325" y="73" text-anchor="middle" font-size="12">= ${pn(state.w)} · ${state.x} + ${pn(state.b)}</text>
+      <text x="325" y="102" text-anchor="middle" font-size="15" font-weight="700">= ${R.fmt(z)}</text>
+      <text x="325" y="176" text-anchor="middle" font-size="13" style="fill:var(--acc)" data-term="b">b = ${R.fmt(state.b)}</text>
+      <text x="484" y="62" text-anchor="middle" font-size="13" data-tip="${tip}" data-term="${state.act === 'sigmoid' ? 'sigmoid' : state.act}">${sym}</text>
+      <g data-tip="${tip}">
+        <text x="645" y="62" text-anchor="middle" font-size="14" data-term="${A.probability ? 'p' : 'activation'}">${outLabel}</text>
+        <text x="645" y="84" text-anchor="middle" font-size="13">= ${R.fmt(a)} ${accepts(a) ? 'accept' : 'reject'}</text></g>
+      <text x="645" y="120" text-anchor="middle" font-size="11">${outWhat}</text>`;
   }
 
   // ---------- activation tiles ----------
@@ -120,18 +135,12 @@
     }
   }
 
+  // Figure C keeps one line: the verdict and where the decision boundary is. The arithmetic is in Figure A.
   function arith() {
-    const { z, a } = out(state.x), A = actOf();
-    const zl = `\\T{z}{z} = ${R.tn(state.w)}\\cdot ${state.x} + ${R.tn(state.b, 2, true)} = ${R.tn(z)}`;
-    let al;
-    if (state.act === 'sigmoid') al = `\\T{p}{p} = \\T{sigmoid}{\\sigma}(${R.tn(z)}) = \\dfrac{1}{1 + ${Math.exp(-z) > 9999 ? '\\text{huge}' : R.tn(Math.exp(-z))}} = ${R.tn(a)}`;
-    else if (state.act === 'linear') al = `a = z = ${R.tn(a)}`;
-    else if (state.act === 'relu') al = `a = \\max(0, ${R.tn(z)}) = ${R.tn(a)}`;
-    else al = `a = \\tanh(${R.tn(z)}) = ${R.tn(a)}`;
+    const { a } = out(state.x), A = actOf();
     const verdict = accepts(a) ? `<b class="ok">accept</b>` : `<b class="bad">reject</b>`;
     const ff = state.act === 'sigmoid' || state.act === 'tanh' ? N.fiftyFifty(state.w, state.b) : null;
-    $('arith').innerHTML = R.tex(zl, true) + R.tex(al, true) +
-      `<div>${verdict} <span class="small">(accept if ${A.probability ? 'p' : 'a'} ≥ ${A.threshold})</span>` +
+    $('arith').innerHTML = `<div>${verdict} <span class="small">(accept if ${A.probability ? 'p' : 'a'} ≥ ${A.threshold})</span>` +
       (ff !== null ? ` <span class="small"> · <span class="t" data-term="fifty">decision boundary</span>: x = −b/w = $${R.fmt(ff)}</span>` : state.w === 0 ? ' <span class="small">· w = 0: the offer has no effect</span>' : '') + '</div>';
   }
 

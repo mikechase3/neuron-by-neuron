@@ -20,8 +20,14 @@
     check('Figure D legend names the decision boundary and the decision threshold', /decision boundary/.test(q('#curve-key').textContent) && /decision threshold/.test(q('#curve-key').textContent), q('#curve-key').textContent);
     check('Figure D plot says decision boundary, not 50/50 point, and has no threshold text on it', /decision boundary/.test(q('#curve').textContent) && !/50\/50/.test(q('#curve').textContent) && !/decision threshold/.test(q('#curve').textContent), q('#curve').textContent);
     check('Figure D marks the 11 whole-dollar offers', document.querySelectorAll('#curve circle.pt').length === 11, document.querySelectorAll('#curve circle.pt').length);
-    check('Figure A shows b beside w, with no separate arrow underneath', /b = /.test(q('#diagram').textContent) && q('#diagram').querySelectorAll('line').length === 2, q('#diagram').querySelectorAll('line').length);
-    check('Figure C labels z and p as computed, apart from the inputs', [...document.querySelectorAll('#fig-c .sgroup')].some((h) => /Computed/.test(h.textContent)), 'no heading');
+    const dg = q('#diagram').textContent;
+    check('Figure A: z box has the symbols, then the numbers put in, then the answer', /z = w·x \+ b/.test(dg) && /= 0\.50 · 1 \+ \(−2\.00\)/.test(dg) && /= −1\.50/.test(dg), dg);
+    check('Figure A: b has its own arrow under the box (3 arrows) and w sits on the input arrow', q('#diagram').querySelectorAll('line[marker-end]').length === 3 && /w = 0\.50/.test(dg) && /b = −2\.00/.test(dg), q('#diagram').querySelectorAll('line[marker-end]').length);
+    check('Figure A prints no activation math in the output box', !/e\^|1 \/ \(/.test(dg), dg);
+    const tipEl = q('#diagram text[data-term="p"]');
+    tipEl.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    check('hovering the output shows the definition and the numbers (σ(−1.50) = … = 0.18)', !q('#callout').hidden && /σ\(−1\.50\)/.test(q('#callout').textContent) && /0\.18/.test(q('#callout').textContent) && /P\(accept\)/.test(q('#callout').textContent), q('#callout').textContent);
+    check('Figure C keeps just the verdict line (no formulas, no heading)', !q('#arith .katex') && /reject/.test(q('#arith').textContent) && ![...document.querySelectorAll('#fig-c .sgroup')].some((h) => /Computed/.test(h.textContent)), q('#arith').innerHTML.slice(0, 80));
     q('#open-glossary').click();
     const gs = q('#glossary-search'); gs.value = '50/50'; gs.dispatchEvent(new Event('input', { bubbles: true }));
     check('glossary search: "50/50" finds decision boundary', /decision boundary/.test(q('#glossary-body').textContent), q('#glossary-body').textContent.slice(0, 60));
@@ -34,8 +40,8 @@
     q('#close-glossary').click();
     check('the output curve has its own colour (not the interface blue)', /--out/.test(q('#curve path[stroke-width="2.5"]').getAttribute('stroke')) && getComputedStyle(document.documentElement).getPropertyValue('--out').trim() !== getComputedStyle(document.documentElement).getPropertyValue('--acc').trim(), q('#curve path[stroke-width="2.5"]').getAttribute('stroke'));
     check('R4 try-these is a numbered list of two', document.querySelectorAll('#reading ol.steps').length >= 1 && [...document.querySelectorAll('#reading ol.steps')].some((o) => o.children.length === 2 && /no bias/.test(o.textContent) && /no weight/.test(o.textContent)), 'missing');
-    check('algebra rules sit in a collapsed box', !!q('details.algebra') && !q('details.algebra').open && q('details.algebra').textContent.includes('Negative exponent'), 'missing or open');
-    check('algebra rules are not in the main math list', ![...document.querySelectorAll('#math > .mathrow')].some((r) => /Negative exponent/.test(r.textContent)), 'in main list');
+    check('rules sit in a collapsed box titled "Math rules used here", each tagged algebra', !!q('details.rules') && !q('details.rules').open && /Math rules used here \(2\)/.test(q('details.rules summary').textContent) && q('details.rules').textContent.includes('Negative exponent') && q('details.rules .branch.algebra'), 'missing or open');
+    check('rules are not in the main math list', ![...document.querySelectorAll('#math > .mathrow')].some((r) => /Negative exponent/.test(r.textContent)), 'in main list');
     check('debug mode is off by default', !document.body.classList.contains('debug') && !vis('#dbg'), 'on');
     q('#debug-toggle').click();
     check('debug toggle shows the readout and R/M handles', document.body.classList.contains('debug') && vis('#dbg') && /lesson 1/.test(q('#dbg').textContent), q('#dbg').textContent.slice(0, 80));
@@ -45,7 +51,7 @@
     check('plain-text twins are hidden when debug is off', !!q('#math details.plaintext') && !vis('#math details.plaintext'), 'visible');
     check('debug toggle turns it off again', !document.body.classList.contains('debug') && !vis('#dbg'), 'still on');
     check('lesson 1 math has a hoverable P(reject)', !!q('#math [data-term="preject"]'), 'missing');
-    check('lab arithmetic has hoverable z', !!q('#arith [data-term="z"]'), 'missing');
+    check('Figure A has a hoverable z', !!q('#diagram [data-term="z"]'), 'missing');
     location.hash = '#/2'; root.dispatchEvent(new HashChangeEvent('hashchange'));
     check('lesson 2 shows the learning-rate slider with its heading', vis('#sli-eta') && [...document.querySelectorAll('.sgroup')].some((h) => !h.hidden && /hyperparameter/.test(h.textContent)), 'hidden');
     check('lesson 2 new terms include symbols eta and y', ['η', 'y'].every((c) => [...document.querySelectorAll('#newterms .sym')].some((e) => e.textContent === c)), 'missing');

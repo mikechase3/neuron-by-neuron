@@ -152,9 +152,12 @@ h4.tg { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color
 dl.terms .sym { font-family: ui-serif, Georgia, serif; font-size: 16px; }
 dl.terms .symname { font-weight: 400; color: var(--mut); font-size: 12px; }
 .mtitle { font-size: 12px; font-weight: 600; color: var(--mut); }
-details.algebra { margin-top: 8px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; background: var(--soft); }
-details.algebra > summary { font-size: 13px; font-weight: 600; padding: 3px 0; }
-details.algebra .mathrow:last-child { border-bottom: none; }
+.branch { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; border: 1px solid var(--line); border-radius: 8px; padding: 0 6px; margin-left: 4px; color: var(--mut); }
+.callout-pop .tip.sep { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 4px; }
+.callout-pop .tip .mono { font-size: 12px; }
+details.rules { margin-top: 8px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; background: var(--soft); }
+details.rules > summary { font-size: 13px; font-weight: 600; padding: 3px 0; }
+details.rules .mathrow:last-child { border-bottom: none; }
 #open-glossary-2 { color: var(--acc); }
 
 /* debug mode: author handles and readouts, off by default */

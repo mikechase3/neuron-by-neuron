@@ -26,7 +26,8 @@
   }
 
   function mathRow(m) {
-    return `<div class="mathrow">${m.title ? `<div class="mtitle">${R.esc(m.title)}</div>` : ''}${R.tex(m.tex, true)}` +
+    const tag = m.branch ? ` <span class="branch ${R.esc(m.branch)}">${R.esc(m.branch)}</span>` : '';
+    return `<div class="mathrow">${m.title ? `<div class="mtitle">${R.esc(m.title)}${tag}</div>` : ''}${R.tex(m.tex, true)}` +
       (m.note ? `<div class="note">${R.esc(m.note)}</div>` : '') +
       `<details class="dbg plaintext"><summary>plain text</summary><pre>${R.esc(m.text)}</pre></details></div>`;
   }
@@ -49,9 +50,9 @@
     $('next').disabled = i === LESSONS.length - 1;
     $('reading').innerHTML = `<h2 style="color:var(--fg);font-size:19px">${R.esc(lesson.title)}</h2>` + R.markup(lesson.reading, GLOSSARY, lesson.newTerms);
     $('reading').scrollTop = 0;
-    const main = lesson.math.filter((m) => m.group !== 'algebra'), alg = lesson.math.filter((m) => m.group === 'algebra');
+    const main = lesson.math.filter((m) => m.group !== 'rules'), alg = lesson.math.filter((m) => m.group === 'rules');
     $('math').innerHTML = main.map(mathRow).join('') +
-      (alg.length ? `<details class="algebra"><summary>Algebra basics (${alg.length})</summary>${alg.map(mathRow).join('')}</details>` : '');
+      (alg.length ? `<details class="rules"><summary>Math rules used here (${alg.length})</summary>${alg.map(mathRow).join('')}</details>` : '');
     $('newterms').innerHTML = termLists(lesson.newTerms.filter((id) => GLOSSARY[id]).map((id) => [id, GLOSSARY[id]]), false);
     if (resetLab) resetToStart();
     debugReadout();
@@ -69,14 +70,20 @@
     const pop = $('callout');
     document.addEventListener('mouseover', (e) => {
       const el = e.target.closest && e.target.closest('[data-term]');
-      if (!el) { pop.hidden = true; return; }
-      const g = GLOSSARY[el.getAttribute('data-term')];
-      if (!g) { pop.hidden = true; return; }
-      const where = g.lesson === cur.id ? 'new in this lesson' : g.lesson > 8 ? 'parked for a later lesson' : `from lesson ${g.lesson}`;
-      pop.innerHTML = `<b>${R.esc(g.label)}</b><div>${R.esc(g.def)}</div><div class="src">${where}</div>` +
-        `<div class="dbg src">term id: ${R.esc(el.getAttribute('data-term'))}</div>`;
+      const tipEl = e.target.closest && e.target.closest('[data-tip]');
+      const g = el ? GLOSSARY[el.getAttribute('data-term')] : null;
+      if (!g && !tipEl) { pop.hidden = true; return; }
+      let html = '';
+      if (g) {
+        const where = g.lesson === cur.id ? 'new in this lesson' : g.lesson > 8 ? 'parked for a later lesson' : `from lesson ${g.lesson}`;
+        html += `<b>${R.esc(g.label)}</b><div>${R.esc(g.def)}</div><div class="src">${where}</div>` +
+          `<div class="dbg src">term id: ${R.esc(el.getAttribute('data-term'))}</div>`;
+      }
+      // data-tip: the arithmetic with the numbers on screen right now
+      if (tipEl) html += `<div class="tip${g ? ' sep' : ''}"><span class="src">with these numbers</span><div class="mono">${R.esc(tipEl.getAttribute('data-tip'))}</div></div>`;
+      pop.innerHTML = html;
       pop.hidden = false;
-      const r = el.getBoundingClientRect();
+      const r = (el || tipEl).getBoundingClientRect();
       let left = Math.min(window.innerWidth - 380, Math.max(8, r.left));
       let top = r.bottom + 8;
       if (top + pop.offsetHeight > window.innerHeight - 8) top = r.top - pop.offsetHeight - 8;
