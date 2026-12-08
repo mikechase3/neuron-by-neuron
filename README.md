@@ -1,4 +1,4 @@
-# one-neuron
+# neuron-by-neuron
 
 Interactive lessons on how a neural network learns, starting from a single neuron that plays the
 responder in the Ultimatum Game. Each lesson has three columns: a reading, a lab you can drag and

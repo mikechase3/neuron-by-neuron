@@ -8,7 +8,7 @@ A small, self-contained web app of lessons on how a neural network learns and ho
 
 ```
 +-------------------------------------------------------------------------------------------+
-| one-neuron  < Back  [Lesson N of 15 v]  Next >  [Reset] [Auto|Light|Dark] [Hints] [Debug] |
+| neuron-by-neuron  < Back  [Lesson N of 15 v]  Next >  [Reset] [Auto|Light|Dark] [Hints] [Debug] |
 +----------------------+------------------------------------------+-------------------------+
 | READING              | LAB (interactive)                        | MATH                    |
 | lesson text,         | Lessons 1-3: diagram, tiles, sliders,    | this lesson's formulas, |
