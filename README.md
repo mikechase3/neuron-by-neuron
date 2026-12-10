@@ -1,5 +1,8 @@
 # neuron-by-neuron
 
+> **Status (2026-12-10): this project now lives inside a private learning system and is no longer updated here.** The
+> last version is the final commit of this repository. Later changes are made in the private copy.
+
 Interactive lessons on how a neural network learns, starting from a single neuron that plays the
 responder in the Ultimatum Game. Each lesson has three columns: a reading, a lab you can drag and
 step through, and the lesson's math (rendered with KaTeX; debug mode adds a plain-text version of each formula).
