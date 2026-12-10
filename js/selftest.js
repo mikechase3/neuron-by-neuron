@@ -171,11 +171,19 @@
     }
     check('lessons 4 to 15 render sampling lab with no KaTeX parse errors', katexFails.length === 0, katexFails.join(' | '));
 
-    // Lesson 9: crossed-out words and order switch.
+    // Lesson 9: side-by-side 7-word distribution in both step orders.
     location.hash = '#/9'; root.dispatchEvent(new HashChangeEvent('hashchange'));
-    check('lesson 9 temp-last cuts 3 words and shows 100.0% accept', document.querySelectorAll('#smp-fig-a .bar-row.cut').length === 3 && q('#smp-fig-a').textContent.includes('100.0%'), q('#smp-fig-a').textContent.slice(0, 120));
-    click(q('[data-sw-key="order"][data-sw-val="temp-first"]'));
-    check('lesson 9 temp-first shows 62.9% accept and cuts only 1 word', document.querySelectorAll('#smp-fig-a .bar-row.cut').length === 1 && q('#smp-fig-a').textContent.includes('62.9%'), q('#smp-fig-a').textContent.slice(0, 120));
+    check('lesson 9 side-by-side start: temp-last cuts 5 of 7 words (73.1% accept) and temp-first cuts 2 of 7 (48.7% accept)',
+      document.querySelectorAll('#smp-fig-a [data-order-col="temp-last"] .bar-row.cut').length === 5 &&
+      document.querySelectorAll('#smp-fig-a [data-order-col="temp-first"] .bar-row.cut').length === 2 &&
+      q('#smp-fig-a [data-order-col="temp-last"]').textContent.includes('73.1%') &&
+      q('#smp-fig-a [data-order-col="temp-first"]').textContent.includes('48.7%'),
+      q('#smp-fig-a').textContent.slice(0, 140));
+    click([...document.querySelectorAll('#reading button.try')].find((b) => b.textContent.includes('T = 0.5')));
+    check('lesson 9 T = 0.5 preset flips survival count: temp-last keeps 3 words (4 cut) and temp-first keeps 1 word (6 cut)',
+      document.querySelectorAll('#smp-fig-a [data-order-col="temp-last"] .bar-row.cut').length === 4 &&
+      document.querySelectorAll('#smp-fig-a [data-order-col="temp-first"] .bar-row.cut').length === 6,
+      q('#smp-fig-a').textContent.slice(0, 140));
 
     // Lesson 10: repeat_last_n window strip.
     location.hash = '#/10'; root.dispatchEvent(new HashChangeEvent('hashchange'));

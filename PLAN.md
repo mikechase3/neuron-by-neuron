@@ -38,7 +38,7 @@ A small, self-contained web app of lessons on how a neural network learns and ho
 6. **The tail, and top-k.** Trimming low-probability tail words and rescaling.
 7. **top-p.** Cumulative probability cutoff; higher top-p keeps more of the tail.
 8. **min-p, next to top-p.** Top-share cutoff; higher min-p removes more of the tail.
-9. **The order of the steps.** Temperature last (llama.cpp) vs temperature first.
+9. **The order of the steps.** Side-by-side 7-word distribution comparing temperature last (llama.cpp default chain) vs temperature first across T, top-p, and min-p.
 10. **Which words count (repeat_last_n).** Token window over instructions and JSON punctuation.
 11. **repeat_penalty.** Sign-dependent divide/multiply rule and +4 shift sensitivity reversal.
 12. **presence_penalty and frequency_penalty.** Flat subtraction vs per-count subtraction.
@@ -57,7 +57,7 @@ js/sampling.js           sampling math only (no DOM)
 js/glossary.js           every term: id, label, definition, lesson introduced
 js/lessons.js            lesson content as data: title, reading HTML, math list, new terms, start state
 js/lab.js                neuron lab (diagram, sliders, curve, table, train tab)
-js/sampling-lab.js       sampling lab (4-word bars, token window, unreadable bounds, verify, odds)
+js/sampling-lab.js       sampling lab (4-word bars, 7-word order pair, token window, unreadable bounds, verify, odds)
 js/stepper.js            Python stepper (lesson 3)
 js/render.js             number formatting, KaTeX, lesson markup
 js/app.js                routing (#/1 .. #/15), stacked hover callouts, drawers, Debug API
@@ -65,6 +65,7 @@ js/selftest.js           page self-test (only with "selftest" in the address)
 tests/neuron.test.cjs    node test of neuron math against worked numbers in lessons 1 to 3
 tests/sampling.test.cjs  node test of sampling math against worked numbers in lessons 4 to 15
 tests/content.test.cjs   node test of lesson/glossary integrity and theme tokens
+tests/order-widget.test.cjs  node test of Lesson 9 side-by-side order widget and sliders
 ```
 
 No build step, no framework, and no ES modules (they do not load from file://). `node tests/neuron.test.cjs` and `node tests/sampling.test.cjs` verify every worked number printed in the lessons.

@@ -69,6 +69,61 @@ near('L9 temp-first accept (%)', ordFirst.probs[0] * 100, 62.9);
 near('L9 temp-first reject (%)', ordFirst.probs[1] * 100, 23.1);
 near('L9 temp-first maybe (%)', ordFirst.probs[2] * 100, 14.0);
 
+// Lesson 9: 7-word side-by-side widget math (T, top_p, min_p in both orders).
+check('L9 7-word distribution has 6 to 8 words', S.ORDER_WORDS.length === 7 && S.ORDER_SCORES.length === 7, S.ORDER_WORDS.length);
+const l9Raw = S.sampleFromScores(S.ORDER_SCORES, { T: 1 });
+[75.6, 10.2, 6.2, 3.8, 2.3, 1.4, 0.5].forEach((want, i) =>
+  near(`L9 7-word T=1 ${S.ORDER_WORDS[i]} (%)`, l9Raw.probs[i] * 100, want));
+
+// Start state: T = 2.0, top-p = 0.85, min-p = 0.10 (must fail if order is ignored).
+const cmpStart = S.compareOrders({ T: 2, topP: 0.85, minP: 0.1 });
+check('L9 order control (T=2, topP=0.85, minP=0.10): orders keep different words',
+  JSON.stringify(cmpStart.tempLast.active) !== JSON.stringify(cmpStart.tempFirst.active),
+  JSON.stringify(cmpStart.tempLast.active));
+check('L9 start: temp-last keeps 2 words and temp-first keeps 5 words',
+  cmpStart.tempLast.keptCount === 2 && cmpStart.tempFirst.keptCount === 5,
+  `${cmpStart.tempLast.keptCount} vs ${cmpStart.tempFirst.keptCount}`);
+check('L9 start: maybe, depends, well survive only in temp-first',
+  JSON.stringify(cmpStart.onlyTempFirst) === JSON.stringify(['maybe', 'depends', 'well']) && cmpStart.onlyTempLast.length === 0,
+  JSON.stringify(cmpStart.diffWords));
+[73.1, 26.9, 0, 0, 0, 0, 0].forEach((want, i) =>
+  near(`L9 start temp-last ${S.ORDER_WORDS[i]} (%)`, cmpStart.tempLast.probs[i] * 100, want));
+[48.7, 17.9, 14.0, 10.9, 8.5, 0, 0].forEach((want, i) =>
+  near(`L9 start temp-first ${S.ORDER_WORDS[i]} (%)`, cmpStart.tempFirst.probs[i] * 100, want));
+near('L9 start temp-last unreadable (%)', cmpStart.tempLast.unreadable * 100, 0.0);
+near('L9 start temp-first unreadable (%)', cmpStart.tempFirst.unreadable * 100, 33.3);
+
+// min-p = 0.16 at T = 2.0 (top-p = 1.00): temp-last cuts even reject (1 kept), temp-first keeps 5.
+const cmpMinP = S.compareOrders({ T: 2, topP: 1, minP: 0.16 });
+check('L9 order control (T=2, minP=0.16): temp-last keeps 1 word while temp-first keeps 5',
+  cmpMinP.tempLast.keptCount === 1 && cmpMinP.tempFirst.keptCount === 5,
+  `${cmpMinP.tempLast.keptCount} vs ${cmpMinP.tempFirst.keptCount}`);
+near('L9 T=1 reject ratio to accept (%)', (cmpMinP.tempLast.preFilterProbs[1] / cmpMinP.tempLast.preFilterProbs[0]) * 100, 13.5);
+near('L9 T=2 reject ratio to accept (%)', (cmpMinP.tempFirst.preFilterProbs[1] / cmpMinP.tempFirst.preFilterProbs[0]) * 100, 36.8);
+near('L9 T=2 well ratio to accept (%)', (cmpMinP.tempFirst.preFilterProbs[4] / cmpMinP.tempFirst.preFilterProbs[0]) * 100, 17.4);
+near('L9 minP=0.16 temp-last accept (%)', cmpMinP.tempLast.probs[0] * 100, 100.0);
+
+// Cooling (T = 0.5, top-p = 0.90, min-p = 0.06): direction flips (temp-last keeps 3, temp-first keeps 1).
+const cmpCool = S.compareOrders({ T: 0.5, topP: 0.9, minP: 0.06 });
+check('L9 order control (T=0.5): direction flips so temp-last keeps 3 words and temp-first keeps 1',
+  cmpCool.tempLast.keptCount === 3 && cmpCool.tempFirst.keptCount === 1 &&
+  JSON.stringify(cmpCool.onlyTempLast) === JSON.stringify(['reject', 'maybe']),
+  `${cmpCool.tempLast.keptCount} vs ${cmpCool.tempFirst.keptCount}`);
+near('L9 T=0.5 pre-filter accept (%)', cmpCool.tempFirst.preFilterProbs[0] * 100, 97.2);
+[97.6, 1.8, 0.7, 0, 0, 0, 0].forEach((want, i) =>
+  near(`L9 T=0.5 temp-last ${S.ORDER_WORDS[i]} (%)`, cmpCool.tempLast.probs[i] * 100, want));
+near('L9 T=0.5 temp-first accept (%)', cmpCool.tempFirst.probs[0] * 100, 100.0);
+
+// Neutral T = 1 and greedy T = 0: both orders match identically.
+const cmpT1 = S.compareOrders({ T: 1, topP: 0.85, minP: 0.1 });
+check('L9 T=1: both orders keep identical words and probabilities',
+  cmpT1.diffWords.length === 0 && cmpT1.tempLast.probs.every((p, i) => Math.abs(p - cmpT1.tempFirst.probs[i]) < 1e-12),
+  JSON.stringify(cmpT1.diffWords));
+const cmpT0 = S.compareOrders({ T: 0, topP: 0.85, minP: 0.1 });
+check('L9 T=0: both orders pick greedy top word accept',
+  cmpT0.tempLast.probs[0] === 1 && cmpT0.tempFirst.probs[0] === 1 && cmpT0.diffWords.length === 0,
+  JSON.stringify([cmpT0.tempLast.probs, cmpT0.tempFirst.probs]));
+
 // Lesson 10: repeat_last_n window over TOKEN_STRIP.
 check('L10 repeat_last_n=0 counts none', JSON.stringify(S.countsFromWindow(0).counts) === '[0,0,0,0]', JSON.stringify(S.countsFromWindow(0)));
 const w6 = S.countsFromWindow(6);

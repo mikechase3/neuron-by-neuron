@@ -366,10 +366,107 @@
     $('smp-fig-c').hidden = true;
   }
 
+  function orderColHtml(titleHtml, subText, key, res, otherRes, words) {
+    const rows = words.map((word, i) => {
+      const cut = !res.active[i];
+      const diff = res.active[i] !== otherRes.active[i];
+      const pct = res.probs[i] * 100;
+      return `<div class="bar-row${cut ? ' cut' : ''}${diff ? ' diff' : ''}">
+        <span class="bar-word ${cut ? '' : wordClass(i)}">${R.esc(word)}</span>
+        <span class="bar-score">${R.fmt(res.scores[i], 1)}</span>
+        <div class="bar-track"><div class="bar-fill ${barClass(i)}" style="width:${pct.toFixed(1)}%"></div></div>
+        <span class="bar-pct">${cut ? 'cut' : pct.toFixed(1) + '%'}</span>
+      </div>`;
+    }).join('');
+    return `<div class="order-col" data-order-col="${key}">
+      <div class="order-head"><span>${titleHtml}</span><span class="small"><b>${res.keptCount}</b> of ${words.length} kept</span></div>
+      <div class="order-sub">${R.esc(subText)}</div>
+      <div class="bar-list">${rows}</div>
+      <div class="order-foot">
+        <span>reject readable: <b>${(res.rejectReadable * 100).toFixed(1)}%</b></span>
+        <span>unreadable: <b>${(res.unreadable * 100).toFixed(1)}%</b></span>
+      </div>
+    </div>`;
+  }
+
+  function renderOrder() {
+    const cmp = Smp.compareOrders({ T: state.T, topP: state.topP, minP: state.minP });
+    let diffSummary;
+    if (cmp.diffWords.length === 0) {
+      diffSummary = `<span>Both orders keep the <b>same ${cmp.tempLast.keptCount} of ${cmp.words.length} words</b>, so their final probabilities match.</span>`;
+    } else if (cmp.onlyTempFirst.length > 0 && cmp.onlyTempLast.length === 0) {
+      diffSummary = `<span>Survival differs on <b>${cmp.diffWords.length} word${cmp.diffWords.length === 1 ? '' : 's'}</b>: <b>${R.esc(cmp.onlyTempFirst.join(', '))}</b> (kept only when <b>temperature runs first</b>).</span>`;
+    } else if (cmp.onlyTempLast.length > 0 && cmp.onlyTempFirst.length === 0) {
+      diffSummary = `<span>Survival differs on <b>${cmp.diffWords.length} word${cmp.diffWords.length === 1 ? '' : 's'}</b>: <b>${R.esc(cmp.onlyTempLast.join(', '))}</b> (kept only when <b>temperature runs last</b>).</span>`;
+    } else {
+      diffSummary = `<span>Kept only in temp-last: <b>${R.esc(cmp.onlyTempLast.join(', '))}</b>; kept only in temp-first: <b>${R.esc(cmp.onlyTempFirst.join(', '))}</b>.</span>`;
+    }
+    const settingsSummary = `T = ${state.T.toFixed(2)}, top-p = ${state.topP.toFixed(2)}, min-p = ${state.minP.toFixed(2)}`;
+    $('smp-fig-a').innerHTML = `
+      <div class="ph">
+        <span><span class="figtag">Figure A</span> Same settings, two step orders (7-word distribution)</span>
+        <span class="mono small">${R.esc(settingsSummary)}</span>
+      </div>
+      <div class="order-grid">
+        ${orderColHtml('<b>Temperature last</b> <span class="small">(llama.cpp)</span>', 'top-p -> min-p -> temperature', 'temp-last', cmp.tempLast, cmp.tempFirst, cmp.words)}
+        ${orderColHtml('<b>Temperature first</b>', 'temperature -> top-p -> min-p', 'temp-first', cmp.tempFirst, cmp.tempLast, cmp.words)}
+      </div>
+      <div class="sumstrip">${diffSummary}</div>`;
+
+    const max1 = Math.max(...cmp.tempLast.preFilterProbs);
+    const maxT = Math.max(...cmp.tempFirst.preFilterProbs);
+    let cum1 = 0;
+    let cumT = 0;
+    const tblRows = cmp.words.map((word, i) => {
+      const p1 = cmp.tempLast.preFilterProbs[i];
+      const pT = cmp.tempFirst.preFilterProbs[i];
+      cum1 += p1;
+      cumT += pT;
+      const rel1 = max1 > 0 ? (p1 / max1) * 100 : 0;
+      const relT = maxT > 0 ? (pT / maxT) * 100 : 0;
+      const inLast = cmp.tempLast.active[i];
+      const inFirst = cmp.tempFirst.active[i];
+      const status = inLast && inFirst
+        ? 'both'
+        : inFirst
+          ? 'temp-first only'
+          : inLast
+            ? 'temp-last only'
+            : 'neither';
+      const diff = inLast !== inFirst;
+      return `<tr class="${diff ? 'cur' : ''}">
+        <td><span class="${inLast || inFirst ? wordClass(i) : 'small'}"><b>${R.esc(word)}</b></span></td>
+        <td class="n">${R.fmt(cmp.scores[i], 1)}</td>
+        <td class="n">${(p1 * 100).toFixed(1)}% (${(cum1 * 100).toFixed(1)}%)</td>
+        <td class="n">${rel1.toFixed(1)}%</td>
+        <td class="n">${(pT * 100).toFixed(1)}% (${(cumT * 100).toFixed(1)}%)</td>
+        <td class="n">${relT.toFixed(1)}%</td>
+        <td>${status}</td>
+      </tr>`;
+    }).join('');
+    const tLabel = `T = ${state.T.toFixed(2)}`;
+    $('smp-fig-c').hidden = false;
+    $('smp-fig-c').innerHTML = `
+      <div class="ph"><span><span class="figtag">Figure C</span> Pre-filter shares (what top-p and min-p measure before cutting)</span></div>
+      <table class="grid">
+        <thead><tr>
+          <th>word</th>
+          <th class="n">score</th>
+          <th class="n">T = 1 (cumul.)</th>
+          <th class="n">T = 1 % of top</th>
+          <th class="n">${tLabel} (cumul.)</th>
+          <th class="n">${tLabel} % of top</th>
+          <th>survives in</th>
+        </tr></thead>
+        <tbody>${tblRows}</tbody>
+      </table>`;
+  }
+
   function render() {
     if (!built) return;
     syncControls();
-    if (state.widget === 'window') renderWindow();
+    if (state.widget === 'order') renderOrder();
+    else if (state.widget === 'window') renderWindow();
     else if (state.widget === 'unreadable') renderUnreadable();
     else if (state.widget === 'verify') renderVerify();
     else if (state.widget === 'odds') renderOdds();

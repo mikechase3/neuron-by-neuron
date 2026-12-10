@@ -6,6 +6,11 @@
   const WORDS = ['accept', 'reject', 'maybe', 'well'];
   const READABLE = [true, true, false, false];
 
+  // Lesson 9 side-by-side 7-word distribution: two readable replies and five unreadable tail replies.
+  const ORDER_WORDS = ['accept', 'reject', 'maybe', 'depends', 'well', 'wait', 'hmm'];
+  const ORDER_READABLE = [true, true, false, false, false, false, false];
+  const ORDER_SCORES = [3.0, 1.0, 0.5, 0.0, -0.5, -1.0, -2.0];
+
   // Lesson 10 token strip: instructions followed by the start of a JSON reply.
   // 16 tokens total: repeat_last_n = 6 covers {"answer":"; 11 covers "reject"; 13..16 covers "accept" and "reject".
   const TOKEN_STRIP = [
@@ -174,6 +179,83 @@
     return { rawScores, scores, probs, active, readable, unreadable, rejectReadable };
   }
 
+  // Sampling pipeline over any score vector (used by Lesson 9's 7-word side-by-side comparison).
+  // order: 'temp-last' (filters at T = 1, then applies T) or 'temp-first' (applies T, then filters).
+  function sampleFromScores(scores, opts = {}) {
+    const o = Object.assign({
+      T: 1,
+      topK: 0,
+      topP: 1,
+      minP: 0,
+      order: 'temp-last',
+      readableMask: null,
+    }, opts);
+    const mask = o.readableMask || (scores.length === ORDER_READABLE.length ? ORDER_READABLE : scores.map((_, i) => i < 2));
+    let active = scores.map(() => true);
+    let preFilterProbs;
+    let probs;
+
+    if (o.order === 'temp-first') {
+      preFilterProbs = softmax(scores, o.T, active);
+      probs = preFilterProbs;
+      if (o.T > 0) {
+        ({ probs, active } = filterTopK(probs, active, o.topK));
+        ({ probs, active } = filterTopP(probs, active, o.topP));
+        ({ probs, active } = filterMinP(probs, active, o.minP));
+      } else {
+        active = probs.map((p) => p > 0);
+      }
+    } else {
+      preFilterProbs = softmax(scores, 1, active);
+      let f = preFilterProbs;
+      ({ probs: f, active } = filterTopK(f, active, o.topK));
+      ({ probs: f, active } = filterTopP(f, active, o.topP));
+      ({ probs: f, active } = filterMinP(f, active, o.minP));
+      probs = softmax(scores, o.T, active);
+      if (o.T <= 0) active = probs.map((p) => p > 0);
+    }
+
+    let keptCount = 0;
+    let readable = 0;
+    let unreadable = 0;
+    for (let i = 0; i < probs.length; i++) {
+      if (active[i]) keptCount++;
+      if (mask[i]) readable += probs[i];
+      else unreadable += probs[i];
+    }
+    const rejectReadable = readable > 0 && probs.length > 1 ? probs[1] / readable : 0;
+    return {
+      scores: scores.slice(),
+      preFilterProbs,
+      probs,
+      active,
+      keptCount,
+      readable,
+      unreadable,
+      rejectReadable,
+    };
+  }
+
+  // Run the exact same (T, topK, topP, minP) settings in both step orders on a word distribution.
+  function compareOrders(opts = {}) {
+    const words = opts.words || ORDER_WORDS;
+    const scores = opts.scores || ORDER_SCORES;
+    const readableMask = opts.readableMask || (scores.length === ORDER_READABLE.length ? ORDER_READABLE : scores.map((_, i) => i < 2));
+    const tempLast = sampleFromScores(scores, Object.assign({}, opts, { order: 'temp-last', readableMask }));
+    const tempFirst = sampleFromScores(scores, Object.assign({}, opts, { order: 'temp-first', readableMask }));
+    const onlyTempLast = [];
+    const onlyTempFirst = [];
+    const diffWords = [];
+    for (let i = 0; i < words.length; i++) {
+      if (tempLast.active[i] !== tempFirst.active[i]) {
+        diffWords.push(words[i]);
+        if (tempLast.active[i]) onlyTempLast.push(words[i]);
+        else onlyTempFirst.push(words[i]);
+      }
+    }
+    return { words, scores, tempLast, tempFirst, diffWords, onlyTempLast, onlyTempFirst };
+  }
+
   // Sensitivity in percentage points: reject share among readable replies at $1 minus at $5 (unrounded).
   function sensitivity(opts = {}) {
     return (sampleDist(1, opts).rejectReadable - sampleDist(5, opts).rejectReadable) * 100;
@@ -198,6 +280,9 @@
   const Sampling = {
     WORDS,
     READABLE,
+    ORDER_WORDS,
+    ORDER_READABLE,
+    ORDER_SCORES,
     TOKEN_STRIP,
     baseScores,
     countsFromWindow,
@@ -207,6 +292,8 @@
     filterTopP,
     filterMinP,
     sampleDist,
+    sampleFromScores,
+    compareOrders,
     sensitivity,
     unreadableBounds,
     oddsFromProb,

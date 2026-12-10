@@ -383,32 +383,75 @@
     {
       id: 9,
       mode: 'sampling',
-      widget: 'bars',
+      widget: 'order',
       title: 'The order of the steps',
-      start: { w: 0.5, b: -2, x: 8, T: 2, topP: 0.8, order: 'temp-last' },
-      sliders: ['x', 'T', 'topP'],
-      switches: ['order'],
+      start: { T: 2, topP: 0.85, minP: 0.1 },
+      sliders: ['T', 'topP', 'minP'],
       newTerms: ['step_order'],
       math: [
-        { title: 'llama.cpp default order', tex: '\\text{penalties} \\to \\T{topk}{\\text{top-}k} \\to \\T{topp}{\\text{top-}p} \\to \\T{minp}{\\text{min-}p} \\to \\T{temperature}{\\text{temperature last}}', text: 'penalties -> top-k -> top-p -> min-p -> temperature', note: 'Filters see the raw (T = 1) shares first; temperature acts last on whatever survived.' },
-        { title: 'Temperature-first order', tex: '\\T{temperature}{\\text{temperature first}} \\to \\T{topp}{\\text{top-}p} \\to \\T{minp}{\\text{min-}p}', text: 'temperature -> top-p -> min-p', note: 'High temperature flattens the shares before the filter measures them, so more words survive.' },
+        {
+          title: 'llama.cpp default sampler chain (temperature last)',
+          tex: '\\begin{aligned}&\\text{penalties} \\to \\text{dry} \\to \\text{top\\_n\\_sigma} \\to \\T{topk}{\\text{top-}k} \\to \\text{typical-}p \\\\ &\\quad \\to \\T{topp}{\\text{top-}p} \\to \\T{minp}{\\text{min-}p} \\to \\text{xtc} \\to \\T{step_order}{\\T{temperature}{\\text{temperature}}}\\end{aligned}',
+          text: 'penalties -> dry -> top_n_sigma -> top_k -> typical_p -> top_p -> min_p -> xtc -> temperature',
+          note: 'Filters inspect T = 1 shares first; temperature rescales only the surviving words.',
+        },
+        {
+          title: 'Temperature-first chain',
+          tex: '\\T{step_order}{\\T{temperature}{\\text{temperature}}} \\to \\T{topp}{\\text{top-}p} \\to \\T{minp}{\\text{min-}p}',
+          text: 'temperature -> top-p -> min-p',
+          note: 'Scores are divided by T before top-p and min-p measure shares.',
+        },
+        {
+          title: 'Leader ratio seen by min-p',
+          tex: '\\dfrac{p_i(\\T{temperature}{T})}{p_{\\max}(\\T{temperature}{T})} = \\T{e}{e}^{(\\T{z}{z_i} - z_{\\max})/\\T{temperature}{T}} = \\left(\\dfrac{p_i(1)}{p_{\\max}(1)}\\right)^{1/\\T{temperature}{T}}',
+          text: 'p_i(T) / p_max(T) = (p_i(1) / p_max(1))^(1 / T)',
+          note: 'T > 1 boosts every underdog ratio toward 1 before min-p checks; T < 1 shrinks it.',
+        },
+        {
+          title: 'Same survivors give the same probabilities',
+          tex: '\\tilde{p}_i = \\dfrac{\\T{e}{e}^{\\T{z}{z_i}/\\T{temperature}{T}}}{\\sum_{j \\in S} \\T{e}{e}^{\\T{z}{z_j}/\\T{temperature}{T}}}',
+          text: 'p_tilde_i = exp(z_i / T) / sum_{j in S} exp(z_j / T)',
+          note: 'Both orders differ only when they keep a different surviving set S.',
+        },
       ],
       reading: `
-<h2>Does temperature go before or after the filters?</h2>
-<p>Think of a kitchen sieve and a blender. If you sieve out the small berries first, blending what is left cannot bring them back. Model runners disagree on {{step_order}}: llama.cpp runs penalties, {{topk|top-k}}, {{topp|top-p}}, {{minp|min-p}}, and <b>temperature last</b>. Other runners apply temperature <b>first</b>, before the filters.</p>
-<p>At $8 with \\(\\T{topp}{\\text{top-}p} = 0.8\\) and \\(\\T{temperature}{T} = 2\\):</p>
+<h2>Does temperature run before or after the filters?</h2>
+<p>Think of a kitchen sieve and a blender. If you sieve out the small berries first, blending what remains cannot bring them back. Once {{topp|top-p}} or {{minp|min-p}} crosses a word out, {{temperature}} running afterwards can only rescale the survivors; if temperature runs <b>first</b>, it reshapes the probabilities before the sieve measures them.</p>
+<p>To make the difference easy to see, <b>Figure A</b> uses a fixed 7-word distribution (two {{readable|readable replies}} and five {{unreadable|unreadable}} tail words) and runs the exact same settings in both {{step_order|step orders}} side by side. At the starting settings (\\(\\T{temperature}{T} = 2.0\\), \\(\\T{topp}{\\text{top-}p} = 0.85\\), \\(\\T{minp}{\\text{min-}p} = 0.10\\)):</p>
 <table class="work">
-<tr><th>order</th><th class="n">accept</th><th class="n">reject</th><th class="n">maybe</th><th class="n">well</th></tr>
-<tr><td>temperature last (llama.cpp)</td><td class="n">100.0%</td><td class="n">cut</td><td class="n">cut</td><td class="n">cut</td></tr>
-<tr><td>temperature first</td><td class="n">62.9%</td><td class="n">23.1%</td><td class="n">14.0%</td><td class="n">cut</td></tr>
+<tr><th>word</th><th class="n">score</th><th class="n">T = 1 share</th><th class="n">temp last (llama.cpp)</th><th class="n">temp first</th></tr>
+<tr><td class="ok"><b>accept</b></td><td class="n">3.0</td><td class="n">75.6%</td><td class="n">73.1%</td><td class="n">48.7%</td></tr>
+<tr><td class="bad"><b>reject</b></td><td class="n">1.0</td><td class="n">10.2%</td><td class="n">26.9%</td><td class="n">17.9%</td></tr>
+<tr><td class="unr"><b>maybe</b></td><td class="n">0.5</td><td class="n">6.2%</td><td class="n">cut</td><td class="n">14.0%</td></tr>
+<tr><td class="unr"><b>depends</b></td><td class="n">0.0</td><td class="n">3.8%</td><td class="n">cut</td><td class="n">10.9%</td></tr>
+<tr><td class="unr"><b>well</b></td><td class="n">−0.5</td><td class="n">2.3%</td><td class="n">cut</td><td class="n">8.5%</td></tr>
+<tr><td class="unr"><b>wait</b></td><td class="n">−1.0</td><td class="n">1.4%</td><td class="n">cut</td><td class="n">cut</td></tr>
+<tr><td class="unr"><b>hmm</b></td><td class="n">−2.0</td><td class="n">0.5%</td><td class="n">cut</td><td class="n">cut</td></tr>
 </table>
+
+<h2>Why the direction flips below T = 1</h2>
+<ul>
+<li><b>Above T = 1 (heating):</b> Running temperature first flattens <b>accept</b> from 75.6% down to 44.1% before filtering, so {{topp|top-p}} needs five words to reach 85% and {{minp|min-p}} sees larger ratios to the leader. <b>More words survive</b> when temperature runs first (5 vs 2 above).</li>
+<li><b>Below T = 1 (cooling):</b> Running temperature first sharpens <b>accept</b> to 97.2% (at \\(T = 0.5\\)) before filtering, so the filters cut almost everything at once. <b>Fewer words survive</b> when temperature runs first.</li>
+<li><b>Same survivors, identical probabilities:</b> Rescaling keeps the ratios \\(\\T{e}{e}^{\\T{z}{z_i}/\\T{temperature}{T}}\\) among kept words intact, so the two columns differ when, and only when, a different set of words survives.</li>
+</ul>
+
+<h2>What real runtimes do</h2>
+<ul>
+<li><b>llama.cpp default chain:</b> <code>penalties -> dry -> top_n_sigma -> top_k -> typical_p -> top_p -> min_p -> xtc -> temperature</code> (<b>temperature last</b>).<br><span class="small">Source: <code>common/common.h</code>, <code>common_params_sampling::samplers</code>, fetched 2026-12-10 from <code>github.com/ggml-org/llama.cpp</code> (<code>master</code>).</span></li>
+<li><b>Ollama (newer built-in engine):</b> <i>not yet checked: look at <code>sample/samplers.go</code> (and <code>sample/transforms.go</code>) in <code>github.com/ollama/ollama</code></i>.</li>
+<li><b>Ollama (older llama.cpp-based runner):</b> <i>not yet checked: look at <code>llama/llama.cpp</code> in <code>github.com/ollama/ollama</code></i>.</li>
+<li><b>Other runtimes (vLLM, Hugging Face transformers, hosted APIs):</b> <i>not yet checked: look at the sampler or logits-processor pipeline file in that runtime's source</i>.</li>
+</ul>
 
 <h2>Try these</h2>
 <ol class="steps">
-<li>Click [[set:{"x":8,"T":2,"topP":0.8,"order":"temp-last"}|temperature last]] in Figure B. <b>Why is accept 100% even with T = 2?</b> At T = 1, accept alone is 83.1% and clears 80%, so top-p cuts the other three words before temperature runs. Temperature cannot bring back a word that was already removed.</li>
-<li>Switch to [[set:{"x":8,"T":2,"topP":0.8,"order":"temp-first"}|temperature first]]. <b>Why do reject (23.1%) and maybe (14.0%) survive now?</b> T = 2 flattens accept down to 57.9% first, so the bucket has to keep reject and maybe to reach 80%.</li>
+<li>Click [[set:{"T":2,"topP":0.85,"minP":0.1}|T = 2.0, top-p = 0.85, min-p = 0.10]]. <b>Why do 5 words survive on the right and only 2 on the left?</b> At T = 1 (Figure C), accept + reject already total 85.9%, so top-p closes the bucket after 2 words before T = 2 runs. When T = 2 runs first, accept + reject total only 60.3%, so maybe, depends, and well enter the bucket too (raising {{unreadable}} share from 0.0% to 33.3%).</li>
+<li>Click [[set:{"T":2,"topP":1,"minP":0.16}|T = 2.0, top-p = 1.00, min-p = 0.16]]. <b>Can step order cut "reject" itself?</b> Yes: at T = 1, reject is 13.5% of accept (below 16%), so temperature-last cuts reject and leaves 100.0% accept. When T = 2 runs first, ratios take a square root (reject rises to 36.8% of accept, well to 17.4%), and 5 words survive.</li>
+<li>Click [[set:{"T":0.5,"topP":0.9,"minP":0.06}|T = 0.5, top-p = 0.90, min-p = 0.06]]. <b>Why does the survival count flip when T &lt; 1?</b> Cooling first concentrates 97.2% on accept before filtering, so temperature-first keeps only 1 word (100.0% accept), while temperature-last lets 3 words pass at T = 1 and then cools them to 97.6%, 1.8%, and 0.7%.</li>
+<li>Click [[set:{"T":1,"topP":0.85,"minP":0.1}|T = 1.0, top-p = 0.85, min-p = 0.10]]. <b>When do both columns match?</b> At T = 1 (or whenever both orders keep the exact same surviving words), both columns produce identical percentages.</li>
 </ol>
-<p class="callout"><b>In one sentence:</b> Temperature can only reshape the words the filters leave behind, so changing {{step_order}} with the exact same knob numbers changes {{level}}, unreadable shares, and {{sensitivity}}.</p>
+<p class="callout"><b>In one sentence:</b> Because filters cross words out permanently, running {{temperature}} before {{topp|top-p}} and {{minp|min-p}} keeps more of {{tail}} when T &gt; 1 and less of it when T &lt; 1 than llama.cpp's temperature-last chain, shifting {{level}}, unreadable shares, and {{sensitivity}}.</p>
 `,
     },
 
@@ -606,6 +649,7 @@
 <li>Holtzman et al., 2020 (nucleus / top-p sampling).</li>
 <li>Nguyen et al., 2025 (min-p sampling).</li>
 <li>Keskar et al., 2019 (repetition penalty; the multiply rule for scores at or below 0 is llama.cpp's, not the paper's).</li>
+<li>llama.cpp <code>common/common.h</code> (<code>common_params_sampling::samplers</code>, <code>github.com/ggml-org/llama.cpp</code>, <code>master</code>, fetched 2026-12-10: default sampler chain order).</li>
 </ul>
 `,
     },

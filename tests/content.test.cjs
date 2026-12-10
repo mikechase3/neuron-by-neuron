@@ -33,6 +33,20 @@ check('lesson 1 never mentions eta, gradient or backpropagation as a new term', 
 check('lesson 2 defines gradient symbols dldw, dldb, dldz', ['dldw', 'dldb', 'dldz'].every((id) => LESSONS[1].newTerms.includes(id) && GLOSSARY[id] && GLOSSARY[id].kind === 'symbol'), 'missing');
 const m6 = LESSONS[1].math.find((m) => m.title === 'Update rule (bias)');
 check('lesson 2 M6 (update rule bias) tags update, b, eta, dldb and loss', !!m6 && ['update', 'b', 'eta', 'dldb', 'loss'].every((id) => m6.tex.includes(`\\T{${id}}{`)), m6 && m6.tex);
+const l9 = LESSONS.find((l) => l.id === 9);
+check('lesson 9 uses side-by-side order widget with T, topP and minP sliders',
+  !!l9 && l9.widget === 'order' && ['T', 'topP', 'minP'].every((k) => l9.sliders.includes(k)),
+  l9 && JSON.stringify({ widget: l9.widget, sliders: l9.sliders }));
+check('lesson 9 cites full llama.cpp default sampler chain from common_params_sampling::samplers',
+  !!l9 && l9.reading.includes('penalties -> dry -> top_n_sigma -> top_k -> typical_p -> top_p -> min_p -> xtc -> temperature') &&
+  l9.reading.includes('common_params_sampling::samplers'),
+  'citation missing');
+check('lesson 9 leaves explicit not-yet-checked source placeholders for Ollama and other runtimes',
+  !!l9 && (l9.reading.match(/not yet checked: look at/g) || []).length >= 3 && l9.reading.includes('github.com/ollama/ollama'),
+  'placeholder missing');
+check('lesson 9 has no en-dashes, em-dashes, or emojis',
+  !!l9 && !/[\u2013\u2014]|&[nm]dash;|\p{Extended_Pictographic}/u.test(l9.reading + JSON.stringify(l9.math)),
+  'forbidden character found');
 // The style guide lists every colour the stylesheet defines (so it cannot go stale).
 const fs = require('fs');
 const { TOKENS } = require('../js/styleguide.js');

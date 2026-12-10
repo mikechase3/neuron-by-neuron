@@ -23,7 +23,7 @@ A control appears only in the lesson that teaches it. The header includes a less
 6. **The tail, and top-k:** trimming low-probability tail words and rescaling to 100%.
 7. **top-p:** cumulative nucleus cutoff; higher top-p keeps more of the tail.
 8. **min-p, next to top-p:** leader-relative cutoff; higher min-p removes more of the tail (opposite direction to top-p).
-9. **The order of the steps:** temperature last (llama.cpp) vs temperature first.
+9. **The order of the steps:** side-by-side 7-word comparison of temperature last (llama.cpp default chain) vs temperature first across T, top-p, and min-p.
 10. **Which words count (repeat_last_n):** token window slider over prompt instructions and JSON output.
 11. **repeat_penalty:** divide positive scores / multiply non-positive scores, +4 shift sensitivity flip.
 12. **presence_penalty and frequency_penalty:** flat subtraction vs per-count subtraction.
@@ -44,6 +44,7 @@ to load KaTeX; without it the formulas show as TeX source.
 node tests/neuron.test.cjs                       # neuron math against lessons 1 to 3
 node tests/sampling.test.cjs                     # sampling math against lessons 4 to 15
 node tests/content.test.cjs                      # lesson and glossary data: term ids, symbols, sliders, theme tokens
+node tests/order-widget.test.cjs                 # Lesson 9 side-by-side order widget and slider updates
 "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" --headless=new --virtual-time-budget=5000 \
   --dump-dom "file://$PWD/index.html#/1/selftest" | grep -E 'PASS|FAIL'   # drives the real page (macOS)
 ```
