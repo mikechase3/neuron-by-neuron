@@ -41,9 +41,10 @@ check('lesson 9 cites full llama.cpp default sampler chain from common_params_sa
   !!l9 && l9.reading.includes('penalties -> dry -> top_n_sigma -> top_k -> typical_p -> top_p -> min_p -> xtc -> temperature') &&
   l9.reading.includes('common_params_sampling::samplers'),
   'citation missing');
-check('lesson 9 leaves explicit not-yet-checked source placeholders for Ollama and other runtimes',
-  !!l9 && (l9.reading.match(/not yet checked: look at/g) || []).length >= 3 && l9.reading.includes('github.com/ollama/ollama'),
-  'placeholder missing');
+check('lesson 9 states the verified Ollama order with its source, and still marks what is unchecked',
+  !!l9 && l9.reading.includes('top_k -> temperature -> softmax -> top_p -> min_p') &&
+  l9.reading.includes('sample/samplers.go') && (l9.reading.match(/not yet checked: look at/g) || []).length >= 2,
+  'Ollama order, its source, or the remaining placeholders are missing');
 check('lesson 9 has no en-dashes, em-dashes, or emojis',
   !!l9 && !/[\u2013\u2014]|&[nm]dash;|\p{Extended_Pictographic}/u.test(l9.reading + JSON.stringify(l9.math)),
   'forbidden character found');

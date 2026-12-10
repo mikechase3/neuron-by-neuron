@@ -391,7 +391,7 @@
       math: [
         {
           title: 'llama.cpp default sampler chain (temperature last)',
-          tex: '\\begin{aligned}&\\text{penalties} \\to \\text{dry} \\to \\text{top\\_n\\_sigma} \\to \\T{topk}{\\text{top-}k} \\to \\text{typical-}p \\\\ &\\quad \\to \\T{topp}{\\text{top-}p} \\to \\T{minp}{\\text{min-}p} \\to \\text{xtc} \\to \\T{step_order}{\\T{temperature}{\\text{temperature}}}\\end{aligned}',
+          tex: '\\begin{aligned}&\\text{penalties} \\to \\text{dry} \\to \\text{top\\_n\\_sigma} \\to \\T{topk}{\\text{top-}k} \\\\ &\\quad \\to \\text{typical-}p \\to \\T{topp}{\\text{top-}p} \\to \\T{minp}{\\text{min-}p} \\\\ &\\quad \\to \\text{xtc} \\to \\T{step_order}{\\T{temperature}{\\text{temperature}}}\\end{aligned}',
           text: 'penalties -> dry -> top_n_sigma -> top_k -> typical_p -> top_p -> min_p -> xtc -> temperature',
           note: 'Filters inspect T = 1 shares first; temperature rescales only the surviving words.',
         },
@@ -417,9 +417,9 @@
       reading: `
 <h2>Does temperature run before or after the filters?</h2>
 <p>Think of a kitchen sieve and a blender. If you sieve out the small berries first, blending what remains cannot bring them back. Once {{topp|top-p}} or {{minp|min-p}} crosses a word out, {{temperature}} running afterwards can only rescale the survivors; if temperature runs <b>first</b>, it reshapes the probabilities before the sieve measures them.</p>
-<p>To make the difference easy to see, <b>Figure A</b> uses a fixed 7-word distribution (two {{readable|readable replies}} and five {{unreadable|unreadable}} tail words) and runs the exact same settings in both {{step_order|step orders}} side by side. At the starting settings (\\(\\T{temperature}{T} = 2.0\\), \\(\\T{topp}{\\text{top-}p} = 0.85\\), \\(\\T{minp}{\\text{min-}p} = 0.10\\)):</p>
+<p>To make the difference easy to see, <b>Figure A</b> uses a fixed 7-word distribution (two {{readable|readable replies}} and five {{unreadable|unreadable}} tail words) and runs the exact same settings in both {{step_order|step orders}} side by side. At the starting settings (\\(\\T{temperature}{T} = 2.0\\), \\(\\T{topp}{\\text{top-}p} = 0.85\\), \\(\\T{minp}{\\text{min-}p} = 0.10\\)), the table gives each word's share at T = 1, then its final share with temperature <b>last</b> (llama.cpp's default) and temperature <b>first</b>:</p>
 <table class="work">
-<tr><th>word</th><th class="n">score</th><th class="n">T = 1 share</th><th class="n">temp last (llama.cpp)</th><th class="n">temp first</th></tr>
+<tr><th>word</th><th class="n">score</th><th class="n">T = 1</th><th class="n">last</th><th class="n">first</th></tr>
 <tr><td class="ok"><b>accept</b></td><td class="n">3.0</td><td class="n">75.6%</td><td class="n">73.1%</td><td class="n">48.7%</td></tr>
 <tr><td class="bad"><b>reject</b></td><td class="n">1.0</td><td class="n">10.2%</td><td class="n">26.9%</td><td class="n">17.9%</td></tr>
 <tr><td class="unr"><b>maybe</b></td><td class="n">0.5</td><td class="n">6.2%</td><td class="n">cut</td><td class="n">14.0%</td></tr>
@@ -439,7 +439,7 @@
 <h2>What real runtimes do</h2>
 <ul>
 <li><b>llama.cpp default chain:</b> <code>penalties -> dry -> top_n_sigma -> top_k -> typical_p -> top_p -> min_p -> xtc -> temperature</code> (<b>temperature last</b>).<br><span class="small">Source: <code>common/common.h</code>, <code>common_params_sampling::samplers</code>, fetched 2026-12-10 from <code>github.com/ggml-org/llama.cpp</code> (<code>master</code>).</span></li>
-<li><b>Ollama (newer built-in engine):</b> <i>not yet checked: look at <code>sample/samplers.go</code> (and <code>sample/transforms.go</code>) in <code>github.com/ollama/ollama</code></i>.</li>
+<li><b>Ollama (newer built-in engine):</b> <code>top_k -> temperature -> softmax -> top_p -> min_p</code>, then one token is drawn (<b>temperature before top-p and min-p</b>; at temperature 0 it just takes the highest score).<br><span class="small">Source: <code>sample/samplers.go</code>, <code>(*Sampler).sample</code>, <code>github.com/ollama/ollama</code>, read in release 0.9.0 and identical in v0.13.0 (checked 2026-12-10). Newer releases were not read.</span></li>
 <li><b>Ollama (older llama.cpp-based runner):</b> <i>not yet checked: look at <code>llama/llama.cpp</code> in <code>github.com/ollama/ollama</code></i>.</li>
 <li><b>Other runtimes (vLLM, Hugging Face transformers, hosted APIs):</b> <i>not yet checked: look at the sampler or logits-processor pipeline file in that runtime's source</i>.</li>
 </ul>
@@ -649,6 +649,7 @@
 <li>Holtzman et al., 2020 (nucleus / top-p sampling).</li>
 <li>Nguyen et al., 2025 (min-p sampling).</li>
 <li>Keskar et al., 2019 (repetition penalty; the multiply rule for scores at or below 0 is llama.cpp's, not the paper's).</li>
+<li>Ollama <code>sample/samplers.go</code> (<code>(*Sampler).sample</code>, <code>github.com/ollama/ollama</code>, release 0.9.0 and v0.13.0, checked 2026-12-10: top_k, temperature, softmax, top_p, min_p).</li>
 <li>llama.cpp <code>common/common.h</code> (<code>common_params_sampling::samplers</code>, <code>github.com/ggml-org/llama.cpp</code>, <code>master</code>, fetched 2026-12-10: default sampler chain order).</li>
 </ul>
 `,
