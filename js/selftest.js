@@ -184,6 +184,11 @@
       document.querySelectorAll('#smp-fig-a [data-order-col="temp-last"] .bar-row.cut').length === 4 &&
       document.querySelectorAll('#smp-fig-a [data-order-col="temp-first"] .bar-row.cut').length === 6,
       q('#smp-fig-a').textContent.slice(0, 140));
+    click([...document.querySelectorAll('#reading button.try')].find((b) => b.textContent.includes('min-p = 0.16')));
+    check('lesson 9 min-p 0.16 preset (top-p off): min-p alone leaves 1 word temp-last and 5 words temp-first',
+      document.querySelectorAll('#smp-fig-a [data-order-col="temp-last"] .bar-row.cut').length === 6 &&
+      document.querySelectorAll('#smp-fig-a [data-order-col="temp-first"] .bar-row.cut').length === 2,
+      q('#smp-fig-a').textContent.slice(0, 140));
 
     // Lesson 10: repeat_last_n window strip.
     location.hash = '#/10'; root.dispatchEvent(new HashChangeEvent('hashchange'));
