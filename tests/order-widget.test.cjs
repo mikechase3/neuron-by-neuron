@@ -134,6 +134,14 @@ check('moving sliders to T=0.5, topP=0.90, minP=0.06 flips survival: 3 kept in t
   (byId.get('smp-fig-c').innerHTML.match(/<td>temp-last only<\/td>/g) || []).length === 2,
   coolCols.sumHtml);
 
+// min-p alone decides at T=2, topP=1 (off), minP=0.16: temp-last keeps 1 word, temp-first keeps 5. The other presets are
+// decided by top-p, so without this check a broken min-p would pass.
+sandbox.SamplingLab.set({ T: 2, topP: 1, minP: 0.16 });
+const minpCols = splitColumns(byId.get('smp-fig-a').innerHTML);
+check('with top-p off, min-p 0.16 at T=2 keeps 1 word temp-last and 5 words temp-first',
+  minpCols.lastHtml.includes('<b>1</b> of 7 kept') && minpCols.firstHtml.includes('<b>5</b> of 7 kept'),
+  minpCols.sumHtml);
+
 // Render Lesson 9 reading markup and verify every [[set:...]] button applies cleanly.
 const renderedReading = sandbox.R.markup(l9.reading, sandbox.GLOSSARY, l9.newTerms);
 const tryButtons = [...renderedReading.matchAll(/data-set='([^']+)'/g)].map((m) => m[1].replace(/&#39;/g, "'"));

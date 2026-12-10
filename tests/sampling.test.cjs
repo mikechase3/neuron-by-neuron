@@ -58,7 +58,8 @@ for (const [label, opts, wantPct, wantActive] of l8Rows) {
 // min-p = 0.3 cuts accept at $1 while keeping both at $5, raising sensitivity from 44.0 to 62.2 pts.
 near('L8 min-p 0.3 raises sensitivity ($1 minus $5)', S.sensitivity({ minP: 0.3, T: 1 }), 62.2, 0.06);
 
-// Lesson 9: order of steps at $8, top-p = 0.8, T = 2.
+// The older 4-word offer model with an order switch (S.sampleDist, order). No lesson uses it since Lesson 9 became the
+// 7-word widget below; kept because the code is still there and these numbers check it.
 const ordLast = S.sampleDist(8, { T: 2, topP: 0.8, order: 'temp-last' });
 check('L9 temp-last keeps only accept', JSON.stringify(ordLast.active) === JSON.stringify([true, false, false, false]), JSON.stringify(ordLast.active));
 near('L9 temp-last accept (%)', ordLast.probs[0] * 100, 100.0);
@@ -70,7 +71,7 @@ near('L9 temp-first reject (%)', ordFirst.probs[1] * 100, 23.1);
 near('L9 temp-first maybe (%)', ordFirst.probs[2] * 100, 14.0);
 
 // Lesson 9: 7-word side-by-side widget math (T, top_p, min_p in both orders).
-check('L9 7-word distribution has 6 to 8 words', S.ORDER_WORDS.length === 7 && S.ORDER_SCORES.length === 7, S.ORDER_WORDS.length);
+check('L9 7-word distribution has exactly 7 words', S.ORDER_WORDS.length === 7 && S.ORDER_SCORES.length === 7, S.ORDER_WORDS.length);
 const l9Raw = S.sampleFromScores(S.ORDER_SCORES, { T: 1 });
 [75.6, 10.2, 6.2, 3.8, 2.3, 1.4, 0.5].forEach((want, i) =>
   near(`L9 7-word T=1 ${S.ORDER_WORDS[i]} (%)`, l9Raw.probs[i] * 100, want));

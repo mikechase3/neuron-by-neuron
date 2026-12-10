@@ -417,7 +417,7 @@
       reading: `
 <h2>Does temperature run before or after the filters?</h2>
 <p>Think of a kitchen sieve and a blender. If you sieve out the small berries first, blending what remains cannot bring them back. Once {{topp|top-p}} or {{minp|min-p}} crosses a word out, {{temperature}} running afterwards can only rescale the survivors; if temperature runs <b>first</b>, it reshapes the probabilities before the sieve measures them.</p>
-<p>To make the difference easy to see, <b>Figure A</b> uses a fixed 7-word distribution (two {{readable|readable replies}} and five {{unreadable|unreadable}} tail words) and runs the exact same settings in both {{step_order|step orders}} side by side. At the starting settings (\\(\\T{temperature}{T} = 2.0\\), \\(\\T{topp}{\\text{top-}p} = 0.85\\), \\(\\T{minp}{\\text{min-}p} = 0.10\\)), the table gives each word's share at T = 1, then its final share with temperature <b>last</b> (llama.cpp's default) and temperature <b>first</b>:</p>
+<p>To make the difference easy to see, <b>Figure A</b> uses a fixed 7-word distribution (a separate toy example, not the $8 offer of the earlier lessons) (two {{readable|readable replies}} and five {{unreadable|unreadable}} tail words) and runs the exact same settings in both {{step_order|step orders}} side by side. At the starting settings (\\(\\T{temperature}{T} = 2.0\\), \\(\\T{topp}{\\text{top-}p} = 0.85\\), \\(\\T{minp}{\\text{min-}p} = 0.10\\)), the table gives each word's share at T = 1, then its final share with temperature <b>last</b> (llama.cpp's default) and temperature <b>first</b>:</p>
 <table class="work">
 <tr><th>word</th><th class="n">score</th><th class="n">T = 1</th><th class="n">last</th><th class="n">first</th></tr>
 <tr><td class="ok"><b>accept</b></td><td class="n">3.0</td><td class="n">75.6%</td><td class="n">73.1%</td><td class="n">48.7%</td></tr>
@@ -431,7 +431,7 @@
 
 <h2>Why the direction flips below T = 1</h2>
 <ul>
-<li><b>Above T = 1 (heating):</b> Running temperature first flattens <b>accept</b> from 75.6% down to 44.1% before filtering, so {{topp|top-p}} needs five words to reach 85% and {{minp|min-p}} sees larger ratios to the leader. <b>More words survive</b> when temperature runs first (5 vs 2 above).</li>
+<li><b>Above T = 1 (heating):</b> Running temperature first flattens <b>accept</b> from 75.6% down to 44.1% before filtering, so {{topp|top-p}} needs five words to reach 85% and {{minp|min-p}} sees larger ratios to the leader. <b>More words survive</b> when temperature runs first (5 vs 2 above). In the first two presets top-p alone does the cutting; the second preset (top-p off) is the one where min-p decides.</li>
 <li><b>Below T = 1 (cooling):</b> Running temperature first sharpens <b>accept</b> to 97.2% (at \\(T = 0.5\\)) before filtering, so the filters cut almost everything at once. <b>Fewer words survive</b> when temperature runs first.</li>
 <li><b>Same survivors, identical probabilities:</b> Rescaling keeps the ratios \\(\\T{e}{e}^{\\T{z}{z_i}/\\T{temperature}{T}}\\) among kept words intact, so the two columns differ when, and only when, a different set of words survives.</li>
 </ul>
@@ -451,7 +451,7 @@
 <li>Click [[set:{"T":0.5,"topP":0.9,"minP":0.06}|T = 0.5, top-p = 0.90, min-p = 0.06]]. <b>Why does the survival count flip when T &lt; 1?</b> Cooling first concentrates 97.2% on accept before filtering, so temperature-first keeps only 1 word (100.0% accept), while temperature-last lets 3 words pass at T = 1 and then cools them to 97.6%, 1.8%, and 0.7%.</li>
 <li>Click [[set:{"T":1,"topP":0.85,"minP":0.1}|T = 1.0, top-p = 0.85, min-p = 0.10]]. <b>When do both columns match?</b> At T = 1 (or whenever both orders keep the exact same surviving words), both columns produce identical percentages.</li>
 </ol>
-<p class="callout"><b>In one sentence:</b> Because filters cross words out permanently, running {{temperature}} before {{topp|top-p}} and {{minp|min-p}} keeps more of {{tail}} when T &gt; 1 and less of it when T &lt; 1 than llama.cpp's temperature-last chain, shifting {{level}}, unreadable shares, and {{sensitivity}}.</p>
+<p class="callout"><b>In one sentence:</b> Because filters cross words out permanently, running {{temperature}} before {{topp|top-p}} and {{minp|min-p}} keeps more of {{tail}} when T &gt; 1 and less of it when T &lt; 1 than llama.cpp's temperature-last chain, shifting {{level}} and the unreadable shares.</p>
 `,
     },
 
@@ -640,7 +640,7 @@
 <table class="work">
 <tr><th>question</th><th>what moves it (and where it came from)</th></tr>
 <tr><td><b>{{level}}</b><br><span class="small">Why does reject frequency change?</span></td><td>{{temperature|Temperature}} lifts the underdog and pulls down the favourite (L5). Tail filters cut low-probability words, shifting share if they cut a readable word (L6-8), and {{step_order}} decides whether filters or temperature act first (L9). Penalties inside {{repeat_last_n}} (L10) push probability toward unseen words (L11-12), while {{frequency_penalty}} tilts against whichever word repeated more (L12). Dropped {{unreadable|unreadable replies}} bias the denominator (L13); an {{odds_ratio}} summarizes the shift (L15) once a {{plumbing_check}} confirms the knob arrived (L14).</td></tr>
-<tr><td><b>{{sensitivity}}</b><br><span class="small">Why does the $1 minus $5 gap change?</span></td><td>{{temperature|Temperature}} divides score gaps by T, dropping sensitivity from 68.4 to 24.1 pts as T rises (L5). Tail filters shift sensitivity whenever they cut the minority answer at one offer and not another, such as min-p 0.3 jumping from 44.0 to 62.2 pts (L6-8), shaped by {{step_order}} (L9). {{repeat_penalty|repeat_penalty}} inside {{repeat_last_n}} (L10) shrinks positive gaps (44.0 to 31.4 pts) or widens negative ones (to 48.7 pts) depending on score sign (L11). Differential {{unreadable|unreadable replies}} can fake a drop, e.g. 40.0 to 26.7 pts (L13).</td></tr>
+<tr><td><b>{{sensitivity}}</b><br><span class="small">Why does the $1 minus $5 gap change?</span></td><td>{{temperature|Temperature}} divides score gaps by T, dropping sensitivity from 68.4 to 24.1 pts as T rises (L5). Tail filters shift sensitivity whenever they cut the minority answer at one offer and not another, such as min-p 0.3 jumping from 44.0 to 62.2 pts (L6-8). {{repeat_penalty|repeat_penalty}} inside {{repeat_last_n}} (L10) shrinks positive gaps (44.0 to 31.4 pts) or widens negative ones (to 48.7 pts) depending on score sign (L11). Differential {{unreadable|unreadable replies}} can fake a drop, e.g. 40.0 to 26.7 pts (L13).</td></tr>
 </table>
 
 <h2>Sources</h2>

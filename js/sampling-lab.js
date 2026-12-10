@@ -408,7 +408,7 @@
         <span class="mono small">${R.esc(settingsSummary)}</span>
       </div>
       <div class="order-grid">
-        ${orderColHtml('<b>Temperature last</b> <span class="small">(llama.cpp)</span>', 'top-p -> min-p -> temperature', 'temp-last', cmp.tempLast, cmp.tempFirst, cmp.words)}
+        ${orderColHtml('<b>Temperature last</b> <span class="small">(llama.cpp default)</span>', 'top-p -> min-p -> temperature', 'temp-last', cmp.tempLast, cmp.tempFirst, cmp.words)}
         ${orderColHtml('<b>Temperature first</b>', 'temperature -> top-p -> min-p', 'temp-first', cmp.tempFirst, cmp.tempLast, cmp.words)}
       </div>
       <div class="sumstrip">${diffSummary}</div>`;
